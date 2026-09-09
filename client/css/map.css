@@ -1,0 +1,12 @@
+.game-layout { grid-template-columns:minmax(0,1fr) 250px 250px; align-items:start; }
+.territory-map { min-width:0; display:block; }
+.territory-map svg { display:block; width:100%; min-width:620px; height:auto; }
+.map-background { fill:#242d36; stroke:#53606d; stroke-width:3; }
+.map-territory { cursor:pointer; filter:url(#shadow); }
+.map-territory polygon { stroke:#dbe4e9; stroke-opacity:.45; stroke-width:2; transition:filter .15s,stroke-width .15s; }
+.map-territory:hover polygon,.map-territory.is-selected polygon { stroke:#f1ba53; stroke-width:5; }
+.map-territory text { pointer-events:none; fill:#fff; font:700 13px/1 Georgia,serif; paint-order:stroke; stroke:#1b2025; stroke-width:3px; stroke-linejoin:round; }
+.map-territory .castle-mark { fill:#ffe4a1; font:700 11px/1 Inter,sans-serif; }
+.capture-meter-bg { fill:#15191d; opacity:.85; }.capture-meter { opacity:.95; }
+.territory-panel { padding:1rem; }.territory-panel h3 { font-size:1.35rem; }.territory-message { color:var(--accent); font-weight:700; }.territory-panel dl { display:grid; grid-template-columns:auto 1fr; gap:.45rem .75rem; font-size:.85rem; }.territory-panel dt { color:var(--muted); }.territory-panel dd { margin:0; }.territory-panel .button { width:100%; margin-top:.5rem; }.contest-state { color:#f1ba53; font-weight:800; }.dev-controls { margin-top:1rem; padding-top:1rem; border-top:1px solid var(--line); display:grid; gap:.45rem; }.dev-controls h4 { margin:0; color:#e47777; font-size:.7rem; letter-spacing:.07em; }.results-list { display:grid; gap:.65rem; padding:1.2rem 1.5rem; border:1px solid var(--line); border-radius:.7rem; background:var(--paper); }
+@media(max-width:1050px){.game-layout{grid-template-columns:1fr 250px}.territory-panel{grid-column:1/-1}.territory-map svg{min-width:580px}}@media(max-width:700px){.game-layout{grid-template-columns:1fr}.leaderboard{order:initial}.territory-panel{grid-column:auto}.territory-map{overflow:auto}.territory-map svg{min-width:620px}}

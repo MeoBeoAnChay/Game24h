@@ -1,0 +1,27 @@
+{
+  "name": "philosophy-war",
+  "version": "1.0.0",
+  "description": "Real-time multiplayer browser game foundation.",
+  "main": "server/server.js",
+  "scripts": {
+    "start": "node server/server.js",
+    "dev": "nodemon server/server.js",
+    "db:setup": "node server/database/setup-game24h.js"
+  },
+  "keywords": [
+    "multiplayer",
+    "socket.io",
+    "game"
+  ],
+  "license": "MIT",
+  "dependencies": {
+    "cors": "^2.8.5",
+    "dotenv": "^16.4.7",
+    "express": "^4.21.2",
+    "mssql": "^11.0.1",
+    "socket.io": "^4.8.1"
+  },
+  "devDependencies": {
+    "nodemon": "^3.1.9"
+  }
+}

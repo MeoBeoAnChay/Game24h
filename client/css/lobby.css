@@ -1,0 +1,4 @@
+.team-card-heading { display:flex; align-items:baseline; justify-content:space-between; gap:.5rem; }
+.team-count { color:var(--muted); font-size:.72rem; }
+.team-choice { width:100%; margin-bottom:.7rem; border:1px solid var(--team-color); border-radius:.4rem; background:transparent; color:var(--ink); padding:.4rem; cursor:pointer; font:700 .72rem/1 Inter,ui-sans-serif,sans-serif; }
+.team-choice.selected { background:var(--team-color); color:#181520; }

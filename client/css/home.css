@@ -1,0 +1,7 @@
+.site-header .brand { color:var(--muted); font-family:Inter,ui-sans-serif,sans-serif; font-size:.8rem; font-weight:800; letter-spacing:.16em; }
+.hero-screen { display:flex; min-height:calc(100vh - 9.7rem); max-width:none; padding:3rem 0; flex-direction:column; align-items:center; justify-content:center; text-align:center; }
+.hero-screen h1 { margin:0; color:var(--ink); font-family:Impact,Haettenschweiler,'Arial Narrow Bold',sans-serif; font-size:clamp(7rem,23vw,19rem); font-style:normal; font-weight:900; letter-spacing:.035em; line-height:.78; text-shadow:0 .2rem 0 #4b3069,0 .5rem 2.5rem rgba(0,0,0,.55); }
+.hero-screen .lede { max-width:none; margin:2rem 0 0; color:var(--accent); font-size:clamp(1.05rem,2.3vw,1.65rem); font-weight:800; letter-spacing:.06em; }
+.hero-screen .action-row { position:relative; z-index:5; margin-top:2.5rem; pointer-events:auto; }
+.hero-screen .action-row .button { position:relative; z-index:6; pointer-events:auto; }
+.hero-screen h1 { pointer-events:none; }

@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="vi">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Học Triết Hay Mất Đất</title>
+    <link rel="stylesheet" href="/css/style.css" />
+    <link rel="stylesheet" href="/css/lobby.css" />
+    <link rel="stylesheet" href="/css/map.css" />
+    <link rel="stylesheet" href="/css/home.css" />
+    <link rel="stylesheet" href="/css/room-settings.css" />
+    <link rel="stylesheet" href="/css/profile.css" />
+  </head>
+  <body>
+    <header class="site-header">
+      <a class="brand" href="#home" aria-label="MLN111">MLN111</a>
+      <div class="header-actions"><p id="connection-status" class="connection-status" role="status">Đang kết nối…</p><div class="profile-area"><button id="profile-button" class="profile-button" type="button">Tài khoản</button><div id="profile-menu" class="profile-menu" hidden></div></div></div>
+    </header>
+    <main class="page-wrap">
+      <section id="home-screen" class="screen hero-screen">
+        <h1>MLN111</h1>
+        <p class="lede">Cần Nhóm 6 có, khó Nhóm 6 lo</p>
+        <div class="action-row"><button class="button button-primary" data-route="create-screen">Tạo phòng</button><button class="button button-secondary" data-route="join-screen">Vào phòng</button></div>
+      </section>
+      <section id="create-screen" class="screen form-screen" hidden>
+        <button class="back-link" data-open-screen="home-screen">← Trang chủ</button><p class="eyebrow">HOST CONTROL</p><h2>Thiết lập phòng</h2>
+        <form id="create-form" class="card form-card room-settings-form">
+          <h3>Thiết lập trận đấu</h3><label>Tên phòng<input name="roomName" required minlength="3" maxlength="100" placeholder="Đại chiến Triết học Nhóm 6" /></label><div class="form-columns"><label>Số đội tham gia<input value="5" disabled /><span>Game luôn có 5 đội cố định.</span></label><label>Thời lượng (phút)<input name="durationMinutes" type="number" min="1" max="120" value="10" required /></label><label>Giới hạn thành viên<input name="maxPlayers" type="number" min="2" max="500" placeholder="Không giới hạn" /></label><label>Số câu đúng cần để chiếm đất<input name="requiredCorrectAnswers" type="number" min="1" max="100" value="7" required /></label></div><label>Danh sách câu hỏi thử nghiệm <textarea name="questions" rows="5" placeholder="Mỗi dòng là một câu hỏi.&#10;Ví dụ: Vật chất là gì?&#10;Ví dụ: Phép biện chứng là gì?"></textarea><span>Câu hỏi được lưu cùng phòng để chuẩn bị cho phần chiến đấu sau.</span></label><button class="button button-primary" type="submit">Hoàn thành tạo phòng</button>
+        </form>
+      </section>
+      <section id="join-screen" class="screen form-screen" hidden>
+        <button class="back-link" data-open-screen="home-screen">← Trang chủ</button><p class="eyebrow">THAM GIA TRẬN ĐẤU</p><h2>Vào phòng</h2>
+        <form id="join-form" class="card form-card"><label>Mã phòng 6 số<input name="roomCode" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" required placeholder="123456" /></label><button class="button button-primary" type="submit">Vào phòng và chọn đội</button></form>
+      </section>
+      <section id="lobby-screen" class="screen" hidden>
+        <div class="lobby-heading"><div><p class="eyebrow">Phòng chờ</p><h2>Mã phòng <strong id="room-code">------</strong></h2></div><button id="ready-button" class="button button-secondary">Tôi đã sẵn sàng</button></div>
+        <p id="lobby-note" class="muted">Tự chọn đội của bạn. Không giới hạn số người mỗi đội.</p><div id="teams-grid" class="teams-grid"></div>
+        <div class="lobby-footer"><span id="player-count" class="muted"></span><button id="start-button" class="button button-primary" hidden>Bắt đầu trận đấu</button></div>
+      </section>
+      <section id="game-screen" class="screen game-screen" hidden>
+        <div class="game-heading"><div><p class="eyebrow">Chiến trường</p><h2 id="game-room-label">Phòng</h2></div><div class="timer"><span>Thời gian còn lại</span><strong id="timer-value">10:00</strong></div></div>
+        <p id="game-instruction" class="game-instruction">Chọn một lãnh thổ liền kề với đất của đội bạn để thử chiếm.</p>
+        <div class="game-layout"><section class="map-panel card"><div id="territory-map" class="territory-map" aria-label="Bản đồ lãnh thổ"></div></section><aside id="territory-panel" class="territory-panel card"><h3>Territory details</h3><p>Select a territory to inspect it.</p></aside><aside class="leaderboard card"><h3>Bảng xếp hạng</h3><ol id="leaderboard-list"></ol></aside></div>
+      </section>
+      <section id="results-screen" class="screen form-screen" hidden><p class="eyebrow">GAME OVER</p><h2>🏆 KẾT QUẢ</h2><ol id="results-list" class="results-list"></ol><button class="button button-secondary" data-open-screen="home-screen">Trang chủ</button></section>
+    </main>
+    <p id="notice" class="notice" aria-live="polite" hidden></p>
+    <div id="auth-modal" class="modal-backdrop" hidden><section class="auth-modal card" role="dialog" aria-modal="true" aria-labelledby="auth-title"><button id="auth-close" class="modal-close" type="button" aria-label="Đóng">×</button><p class="eyebrow">TÀI KHOẢN NGƯỜI CHƠI</p><h2 id="auth-title">Đăng nhập</h2><form id="auth-form" class="form-card"><label>Tên người dùng<input name="username" required minlength="3" maxlength="50" autocomplete="username" /></label><label>Mật khẩu<input name="password" type="password" required minlength="3" autocomplete="current-password" /></label><button id="auth-submit" class="button button-primary" type="submit">Đăng nhập</button><button id="auth-toggle" class="text-button" type="button">Chưa có tài khoản? Đăng ký</button></form></section></div>
+    <script src="/socket.io/socket.io.js"></script><script src="/js/app.js"></script>
+  </body>
+</html>
