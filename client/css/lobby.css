@@ -1,4 +1,194 @@
-.team-card-heading { display:flex; align-items:baseline; justify-content:space-between; gap:.5rem; }
-.team-count { color:var(--muted); font-size:.72rem; }
-.team-choice { width:100%; margin-bottom:.7rem; border:1px solid var(--team-color); border-radius:.4rem; background:transparent; color:var(--ink); padding:.4rem; cursor:pointer; font:700 .72rem/1 Inter,ui-sans-serif,sans-serif; }
-.team-choice.selected { background:var(--team-color); color:#181520; }
+/* Lobby Screen Styling */
+.lobby-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  background: var(--card-bg);
+  border: 1px solid var(--card-border);
+  padding: 1.25rem 1.75rem;
+  border-radius: 12px;
+  margin-bottom: 1rem;
+}
+
+.lobby-heading h2 {
+  font-size: 1.6rem;
+  font-weight: 800;
+  color: #fff;
+  margin: 0;
+}
+
+.lobby-heading strong {
+  color: var(--primary-gold);
+  letter-spacing: 0.1em;
+  font-family: ui-monospace, monospace;
+}
+
+.lobby-actions {
+  display: flex;
+  gap: 0.75rem;
+}
+
+#lobby-note {
+  font-size: 0.9rem;
+  color: var(--text-muted);
+  margin-bottom: 1.5rem;
+}
+
+/* 5 Teams Grid */
+.teams-grid {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 1rem;
+  margin-bottom: 2rem;
+}
+
+.team-card {
+  background: rgba(26, 32, 44, 0.95);
+  border: 1px solid var(--card-border);
+  border-top: 5px solid var(--team-color);
+  border-radius: 12px;
+  padding: 1.25rem 1rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.85rem;
+  min-height: 280px;
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.3);
+  transition: transform 0.2s, box-shadow 0.2s;
+}
+
+.team-card:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 12px 25px rgba(0, 0, 0, 0.4);
+}
+
+.team-card-heading {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+
+.team-card-heading h3 {
+  font-size: 1.15rem;
+  font-weight: 800;
+  color: #fff;
+  margin: 0;
+}
+
+.team-count {
+  font-size: 0.8rem;
+  color: var(--text-muted);
+  font-weight: 600;
+}
+
+.team-choice {
+  width: 100%;
+  padding: 0.65rem;
+  border-radius: 8px;
+  border: 1px solid var(--team-color);
+  background: rgba(255, 255, 255, 0.05);
+  color: #fff;
+  font-weight: 700;
+  font-size: 0.85rem;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.team-choice:hover {
+  background: var(--team-color);
+  color: #fff;
+}
+
+.team-choice.selected {
+  background: var(--team-color);
+  color: #fff;
+  box-shadow: 0 0 12px var(--team-color);
+}
+
+.team-card ul {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  flex: 1;
+  overflow-y: auto;
+  max-height: 180px;
+  padding-top: 0.5rem;
+  border-top: 1px solid var(--card-border);
+}
+
+.team-card li {
+  font-size: 0.85rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  padding: 0.35rem 0.5rem;
+  background: rgba(255, 255, 255, 0.03);
+  border-radius: 6px;
+}
+
+.player-state {
+  font-size: 0.7rem;
+  color: var(--text-muted);
+  background: rgba(255, 255, 255, 0.08);
+  padding: 0.15rem 0.4rem;
+  border-radius: 4px;
+}
+
+.player-state.is-ready {
+  color: #2ecc71;
+  background: rgba(46, 204, 113, 0.15);
+  font-weight: 700;
+}
+
+.empty-team {
+  color: var(--text-muted);
+  font-style: italic;
+  font-size: 0.8rem;
+  text-align: center;
+  padding: 1rem 0 !important;
+  background: none !important;
+}
+
+.host-kick {
+  background: rgba(231, 76, 60, 0.2);
+  border: 1px solid #e74c3c;
+  color: #e74c3c;
+  font-size: 0.7rem;
+  padding: 0.15rem 0.4rem;
+  border-radius: 4px;
+  cursor: pointer;
+}
+
+.host-kick:hover {
+  background: #e74c3c;
+  color: #fff;
+}
+
+/* Lobby Footer */
+.lobby-footer {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  background: var(--card-bg);
+  border: 1px solid var(--card-border);
+  padding: 1.25rem 1.75rem;
+  border-radius: 12px;
+}
+
+@media (max-width: 992px) {
+  .teams-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+@media (max-width: 576px) {
+  .teams-grid {
+    grid-template-columns: 1fr;
+  }
+  .lobby-heading, .lobby-footer {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 1rem;
+  }
+}

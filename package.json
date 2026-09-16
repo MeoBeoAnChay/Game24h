@@ -6,7 +6,8 @@
   "scripts": {
     "start": "node server/server.js",
     "dev": "nodemon server/server.js",
-    "db:setup": "node server/database/setup-game24h.js"
+    "db:setup": "node server/database/setup-game24h.js",
+    "db:restore-hex-map": "node server/database/restoreHexMap.js"
   },
   "keywords": [
     "multiplayer",

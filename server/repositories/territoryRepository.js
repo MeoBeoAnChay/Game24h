@@ -1,12 +1,16 @@
 const { getPool } = require('../config/database');
 
+function enrichTerritory(t) {
+  return t;
+}
+
 async function findAll() {
   const pool = await getPool();
   const result = await pool.request().query(`
     SELECT TerritoryId, TerritoryName, RowIndex, ColumnIndex, OwnerTeamId, InitialOwnerTeamId, CapturingTeamId,
       CaptureProgress, RequiredProgress, IsCastle, CastleHp, IsDestroyed
-    FROM Territories ORDER BY RowIndex, ColumnIndex`);
-  return result.recordset;
+    FROM Territories ORDER BY TerritoryId`);
+  return result.recordset.map(enrichTerritory);
 }
 
 async function findById(territoryId, transaction) {
@@ -15,7 +19,7 @@ async function findById(territoryId, transaction) {
     SELECT TerritoryId, TerritoryName, RowIndex, ColumnIndex, OwnerTeamId, InitialOwnerTeamId, CapturingTeamId,
       CaptureProgress, RequiredProgress, IsCastle, CastleHp, IsDestroyed
     FROM Territories WITH (UPDLOCK) WHERE TerritoryId = @territoryId`);
-  return result.recordset[0];
+  return enrichTerritory(result.recordset[0]);
 }
 
 async function updateCapture(territoryId, capturingTeamId, progress, transaction) {

@@ -65,4 +65,18 @@ async function setOnline(playerId, isOnline) {
     .query('UPDATE Players SET IsOnline = @isOnline WHERE PlayerId = @playerId');
 }
 
-module.exports = { create, findByAccountId, findInRoomByName, addToRoom, removeFromRoom, findById, findByRoom, setTeam, setOnline };
+async function setOut(playerId, outUntil) {
+  const pool = await getPool();
+  await pool.request().input('playerId', playerId).input('outUntil', outUntil)
+    .query('UPDATE Players SET IsOut = 1, OutUntil = @outUntil WHERE PlayerId = @playerId');
+}
+
+async function clearOut(playerId) {
+  const pool = await getPool();
+  await pool.request().input('playerId', playerId)
+    .query('UPDATE Players SET IsOut = 0, OutUntil = NULL WHERE PlayerId = @playerId');
+}
+
+module.exports = { create, findByAccountId, findInRoomByName, addToRoom, removeFromRoom, findById, findByRoom, setTeam, setOnline, setOut, clearOut };
+
+

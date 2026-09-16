@@ -106,18 +106,18 @@ async function chooseTeam(roomCode, playerId, teamId) {
 
 async function startRoom(roomCode) {
   const room = await findRoomOrFail(roomCode);
-  if (room.Status !== 'WAITING') throw new AppError('This room has already started.');
+  if (room.Status !== 'WAITING') throw new AppError('Phòng này đã bắt đầu rồi.');
   const players = await playerRepository.findByRoom(room.RoomId);
-  if (!players.length) throw new AppError('At least one player must be in the room before starting.');
-  if (!(await roomQuestionRepository.countByRoom(room.RoomId))) throw new AppError('Host cần thêm ít nhất một câu hỏi trước khi bắt đầu.');
+  if (!players.length) throw new AppError('Cần ít nhất 1 người chơi trong phòng để bắt đầu.');
   if (players.some((player) => !player.TeamId)) {
-    throw new AppError('Every player must choose one of the five teams before the game starts.');
+    throw new AppError('Tất cả người chơi cần chọn đội trước khi bắt đầu.');
   }
-  await territoryRepository.setRequiredProgress(room.RequiredCorrectAnswers);
+  await territoryRepository.setRequiredProgress(room.RequiredCorrectAnswers || 7);
   await roomRepository.setRunning(room.RoomId);
   await eventRepository.create({ roomId: room.RoomId, eventType: 'GAME_STARTED' });
   return getRoomState(room.RoomCode);
 }
+
 
 async function kickPlayer(roomCode, hostAccountId, playerId) {
   const room = await findRoomOrFail(roomCode);
