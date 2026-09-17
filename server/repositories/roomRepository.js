@@ -42,4 +42,79 @@ async function restart(roomId) {
     UPDATE GameRooms SET Status = 'RUNNING', StartedAt = GETDATE(), EndedAt = NULL WHERE RoomId = @roomId`);
 }
 
-module.exports = { create, findByCode, countPlayers, setRunning, setFinished, restart };
+async function findHistoryByHost(hostAccountId) {
+  const pool = await getPool();
+  const result = await pool.request()
+    .input('hostAccountId', hostAccountId)
+    .query(`
+      SELECT RoomId, RoomCode, RoomName, HostAccountId, Status, MaxPlayers, DurationSeconds, RequiredCorrectAnswers, QuestionListJson, CreatedAt
+      FROM GameRooms
+      WHERE HostAccountId = @hostAccountId
+      ORDER BY RoomId DESC
+    `);
+  return result.recordset;
+}
+
+async function deleteRoom(roomId, hostAccountId) {
+  const pool = await getPool();
+  const transaction = new sql.Transaction(pool);
+  await transaction.begin();
+  try {
+    const req = transaction.request();
+    req.input('roomId', sql.Int, roomId);
+    req.input('hostAccountId', sql.Int, hostAccountId);
+    await req.query(`
+      DELETE FROM GameEvents WHERE RoomId = @roomId;
+      DELETE FROM RoomPlayers WHERE RoomId = @roomId;
+      DELETE FROM RoomQuestions WHERE RoomId = @roomId;
+      DELETE FROM Battles WHERE RoomId = @roomId;
+      DELETE FROM GameRooms WHERE RoomId = @roomId AND HostAccountId = @hostAccountId;
+    `);
+    await transaction.commit();
+    return true;
+  } catch (err) {
+    await transaction.rollback();
+    throw err;
+  }
+}
+
+async function updateRoom(roomId, hostAccountId, { roomName, durationSeconds, maxPlayers, requiredCorrectAnswers, questions }) {
+  const pool = await getPool();
+  const transaction = new sql.Transaction(pool);
+  await transaction.begin();
+  try {
+    const req = transaction.request();
+    req.input('roomId', sql.Int, roomId);
+    req.input('hostAccountId', sql.Int, hostAccountId);
+    req.input('roomName', sql.NVarChar(100), roomName);
+    req.input('durationSeconds', sql.Int, durationSeconds);
+    req.input('maxPlayers', sql.Int, maxPlayers || null);
+    req.input('requiredCorrectAnswers', sql.Int, requiredCorrectAnswers);
+    req.input('questions', sql.NVarChar(sql.MAX), JSON.stringify(questions || []));
+    await req.query(`
+      UPDATE GameRooms 
+      SET RoomName = @roomName, 
+          DurationSeconds = @durationSeconds, 
+          MaxPlayers = @maxPlayers, 
+          RequiredCorrectAnswers = @requiredCorrectAnswers, 
+          QuestionListJson = @questions
+      WHERE RoomId = @roomId AND HostAccountId = @hostAccountId;
+      DELETE FROM RoomQuestions WHERE RoomId = @roomId;
+    `);
+    if (questions && questions.length) {
+      for (const q of questions) {
+        const qReq = transaction.request();
+        qReq.input('rId', sql.Int, roomId);
+        qReq.input('qText', sql.NVarChar(sql.MAX), q);
+        await qReq.query('INSERT INTO RoomQuestions (RoomId, QuestionText) VALUES (@rId, @qText)');
+      }
+    }
+    await transaction.commit();
+    return true;
+  } catch (err) {
+    await transaction.rollback();
+    throw err;
+  }
+}
+
+module.exports = { create, findByCode, countPlayers, setRunning, setFinished, restart, findHistoryByHost, deleteRoom, updateRoom };

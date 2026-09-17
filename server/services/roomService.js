@@ -112,6 +112,15 @@ async function startRoom(roomCode) {
   if (players.some((player) => !player.TeamId)) {
     throw new AppError('Tất cả người chơi cần chọn đội trước khi bắt đầu.');
   }
+  const readyIds = readyPlayersByRoom.get(room.RoomId) || new Set();
+  const unready = players.filter((player) => !readyIds.has(player.PlayerId));
+  if (unready.length > 0) {
+    throw new AppError(`Còn ${unready.length} người chơi chưa sẵn sàng. Tất cả mọi người phải sẵn sàng mới có thể bắt đầu trận đấu.`);
+  }
+
+  // Reset all territories, castles and teams cleanly for a new game
+  await territoryRepository.resetAll();
+  await teamRepository.resetAll();
   await territoryRepository.setRequiredProgress(room.RequiredCorrectAnswers || 7);
   await roomRepository.setRunning(room.RoomId);
   await eventRepository.create({ roomId: room.RoomId, eventType: 'GAME_STARTED' });
@@ -143,6 +152,9 @@ async function endRoom(roomCode) {
 
 async function restartRoom(roomCode) {
   const room = await findRoomOrFail(roomCode);
+  await territoryRepository.resetAll();
+  await teamRepository.resetAll();
+  await territoryRepository.setRequiredProgress(room.RequiredCorrectAnswers || 7);
   await roomRepository.restart(room.RoomId);
   return getRoomState(room.RoomCode);
 }

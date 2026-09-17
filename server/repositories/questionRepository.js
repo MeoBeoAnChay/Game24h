@@ -1,6 +1,109 @@
 const { getPool, sql } = require('../config/database');
 
-const DEFAULT_PHILOSOPHY_QUESTIONS = [
+const TEST_QUESTIONS_10 = [
+  {
+    QuestionId: 1,
+    QuestionText: 'Câu 1: 1 + 1 bằng bao nhiêu?',
+    OptionA: '1',
+    OptionB: '2',
+    OptionC: '3',
+    OptionD: '4',
+    CorrectAnswer: 'B',
+    Category: 'Toán Test'
+  },
+  {
+    QuestionId: 2,
+    QuestionText: 'Câu 2: Phép tính 1 + 1 có kết quả là:',
+    OptionA: '2',
+    OptionB: '0',
+    OptionC: '5',
+    OptionD: '10',
+    CorrectAnswer: 'A',
+    Category: 'Toán Test'
+  },
+  {
+    QuestionId: 3,
+    QuestionText: 'Câu 3: Một cộng một bằng:',
+    OptionA: '3',
+    OptionB: '4',
+    OptionC: '2',
+    OptionD: '1',
+    CorrectAnswer: 'C',
+    Category: 'Toán Test'
+  },
+  {
+    QuestionId: 4,
+    QuestionText: 'Câu 4: 1 + 1 = ?',
+    OptionA: '6',
+    OptionB: '7',
+    OptionC: '8',
+    OptionD: '2',
+    CorrectAnswer: 'D',
+    Category: 'Toán Test'
+  },
+  {
+    QuestionId: 5,
+    QuestionText: 'Câu 5: Tính: 1 + 1 = ?',
+    OptionA: '1',
+    OptionB: '2',
+    OptionC: '3',
+    OptionD: '5',
+    CorrectAnswer: 'B',
+    Category: 'Toán Test'
+  },
+  {
+    QuestionId: 6,
+    QuestionText: 'Câu 6: 1 + 1 = ?',
+    OptionA: '2',
+    OptionB: '1',
+    OptionC: '0',
+    OptionD: '4',
+    CorrectAnswer: 'A',
+    Category: 'Toán Test'
+  },
+  {
+    QuestionId: 7,
+    QuestionText: 'Câu 7: Kết quả của 1 + 1 là:',
+    OptionA: '11',
+    OptionB: '1',
+    OptionC: '2',
+    OptionD: '3',
+    CorrectAnswer: 'C',
+    Category: 'Toán Test'
+  },
+  {
+    QuestionId: 8,
+    QuestionText: 'Câu 8: 1 + 1 = ?',
+    OptionA: '5',
+    OptionB: '4',
+    OptionC: '3',
+    OptionD: '2',
+    CorrectAnswer: 'D',
+    Category: 'Toán Test'
+  },
+  {
+    QuestionId: 9,
+    QuestionText: 'Câu 9: Điền số thích hợp: 1 + 1 = [ ? ]',
+    OptionA: '2',
+    OptionB: '0',
+    OptionC: '8',
+    OptionD: '9',
+    CorrectAnswer: 'A',
+    Category: 'Toán Test'
+  },
+  {
+    QuestionId: 10,
+    QuestionText: 'Câu 10: 1 + 1 = ?',
+    OptionA: '0',
+    OptionB: '2',
+    OptionC: '4',
+    OptionD: '6',
+    CorrectAnswer: 'B',
+    Category: 'Toán Test'
+  }
+];
+
+const ORIGINAL_PHILOSOPHY_QUESTIONS = [
   {
     QuestionId: 1,
     QuestionText: 'Theo quan điểm của triết học Mác – Lênin, thực tiễn là gì?',
@@ -563,7 +666,7 @@ async function findAll() {
   } catch (error) {
     console.warn('Could not query Questions from database, using fallback:', error.message);
   }
-  return DEFAULT_PHILOSOPHY_QUESTIONS;
+  return TEST_QUESTIONS_10;
 }
 
 async function findById(questionId) {
@@ -578,7 +681,7 @@ async function findById(questionId) {
   } catch (error) {
     console.warn('Could not query Question by ID from database, checking fallback:', error.message);
   }
-  return DEFAULT_PHILOSOPHY_QUESTIONS.find((q) => q.QuestionId === Number(questionId)) || null;
+  return TEST_QUESTIONS_10.find((q) => q.QuestionId === Number(questionId)) || null;
 }
 
 async function getRandomQuestion(excludeIds = []) {
@@ -589,5 +692,5 @@ async function getRandomQuestion(excludeIds = []) {
   return pool[randomIndex];
 }
 
-module.exports = { findAll, findById, getRandomQuestion, DEFAULT_PHILOSOPHY_QUESTIONS };
+module.exports = { findAll, findById, getRandomQuestion, TEST_QUESTIONS_10, ORIGINAL_PHILOSOPHY_QUESTIONS, DEFAULT_PHILOSOPHY_QUESTIONS: TEST_QUESTIONS_10 };
 

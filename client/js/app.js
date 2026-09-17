@@ -33,6 +33,9 @@ function showScreen(id) {
   screens.forEach((screen) => {
     screen.hidden = screen.id !== id;
   });
+  if (id === 'create-screen') {
+    loadRoomTemplates();
+  }
 }
 
 function tell(message, isError = false) {
@@ -99,34 +102,111 @@ function myPlayer() {
 function renderProfile() {
   const button = document.querySelector('#profile-button');
   const menu = document.querySelector('#profile-menu');
-  button.textContent = state.account ? `👤 ${state.account.Username}` : '👤 Tài khoản';
-  menu.innerHTML = state.account
-    ? `<p>Đăng nhập: <strong>${escapeHtml(state.account.Username)}</strong></p><button data-profile-action="logout">Đăng xuất</button>`
-    : '<button data-profile-action="login">Đăng nhập</button><button data-profile-action="register">Đăng ký tài khoản</button>';
+  if (state.account) {
+    const initial = state.account.Username.charAt(0).toUpperCase();
+    button.innerHTML = `<span class="profile-user-badge">${initial}</span> <span>${escapeHtml(state.account.Username)}</span>`;
+    menu.innerHTML = `
+      <div class="profile-menu-user">
+        <strong>${escapeHtml(state.account.Username)}</strong>
+        <span>Tài khoản đã đăng nhập</span>
+      </div>
+      <button data-profile-action="forgot">🔑 Đổi mật khẩu</button>
+      <button data-profile-action="logout" class="logout-btn">🚪 Đăng xuất</button>
+    `;
+  } else {
+    button.textContent = '👤 Tài khoản';
+    menu.innerHTML = `
+      <button data-profile-action="login">🔐 Đăng nhập</button>
+      <button data-profile-action="register">✨ Đăng ký tài khoản</button>
+      <button data-profile-action="forgot">❓ Quên mật khẩu</button>
+    `;
+  }
 
   menu.querySelectorAll('[data-profile-action]').forEach((item) => item.addEventListener('click', () => {
     const action = item.dataset.profileAction;
+    menu.hidden = true;
     if (action === 'logout') {
       socket.emit('auth:logout', () => {});
       clearAuthState();
-      menu.hidden = true;
       renderProfile();
-      tell('Đã đăng xuất.');
+      tell('Đã đăng xuất thành công.');
+      showScreen('home-screen');
       return;
     }
-    authMode = action;
+    setAuthMode(action);
     openAuth();
   }));
 }
 
-function openAuth(returnScreen = null) {
+function setAuthMode(mode) {
+  authMode = mode;
+  const tabLogin = document.querySelector('#auth-tab-login');
+  const tabRegister = document.querySelector('#auth-tab-register');
+  const tabForgot = document.querySelector('#auth-tab-forgot');
+  const title = document.querySelector('#auth-title');
+  const desc = document.querySelector('#auth-desc');
+  const submit = document.querySelector('#auth-submit');
+  const toggle = document.querySelector('#auth-toggle');
+  const passLabel = document.querySelector('#auth-password-label');
+  const newPassLabel = document.querySelector('#auth-new-password-label');
+  const actionsRow = document.querySelector('#auth-actions-row');
+
+  tabLogin?.classList.toggle('active', mode === 'login');
+  tabRegister?.classList.toggle('active', mode === 'register');
+  tabForgot?.classList.toggle('active', mode === 'forgot');
+
+  if (mode === 'register') {
+    if (title) title.textContent = 'Tạo tài khoản mới';
+    if (desc) desc.textContent = 'Đăng ký tài khoản để tham gia các giải đấu triết học';
+    if (submit) submit.textContent = 'Tạo tài khoản';
+    if (toggle) toggle.textContent = 'Đã có tài khoản? Đăng nhập ngay';
+    if (passLabel) {
+      passLabel.hidden = false;
+      passLabel.querySelector('input').required = true;
+    }
+    if (newPassLabel) {
+      newPassLabel.hidden = true;
+      newPassLabel.querySelector('input').required = false;
+    }
+    if (actionsRow) actionsRow.hidden = true;
+  } else if (mode === 'forgot') {
+    if (title) title.textContent = 'Khôi phục mật khẩu';
+    if (desc) desc.textContent = 'Nhập tên tài khoản và mật khẩu mới để đặt lại';
+    if (submit) submit.textContent = 'Đặt lại mật khẩu & Đăng nhập';
+    if (toggle) toggle.textContent = 'Đã nhớ mật khẩu? Đăng nhập ngay';
+    if (passLabel) {
+      passLabel.hidden = true;
+      passLabel.querySelector('input').required = false;
+    }
+    if (newPassLabel) {
+      newPassLabel.hidden = false;
+      newPassLabel.querySelector('input').required = true;
+    }
+    if (actionsRow) actionsRow.hidden = true;
+  } else {
+    if (title) title.textContent = 'Đăng nhập';
+    if (desc) desc.textContent = 'Đăng nhập để lưu tiến độ và tham gia các trận chiến';
+    if (submit) submit.textContent = 'Đăng nhập';
+    if (toggle) toggle.textContent = 'Chưa có tài khoản? Đăng ký ngay';
+    if (passLabel) {
+      passLabel.hidden = false;
+      passLabel.querySelector('input').required = true;
+    }
+    if (newPassLabel) {
+      newPassLabel.hidden = true;
+      newPassLabel.querySelector('input').required = false;
+    }
+    if (actionsRow) actionsRow.hidden = false;
+  }
+}
+
+function openAuth(returnScreen = null, mode = null) {
   authReturnScreen = returnScreen;
+  if (mode) setAuthMode(mode);
+  else setAuthMode(authMode || 'login');
   const modal = document.querySelector('#auth-modal');
-  document.querySelector('#auth-title').textContent = authMode === 'register' ? 'Đăng ký tài khoản' : 'Đăng nhập';
-  document.querySelector('#auth-submit').textContent = authMode === 'register' ? 'Tạo tài khoản' : 'Đăng nhập';
-  document.querySelector('#auth-toggle').textContent = authMode === 'register' ? 'Đã có tài khoản? Đăng nhập' : 'Chưa có tài khoản? Đăng ký';
   modal.hidden = false;
-  document.querySelector('#auth-form [name="username"]').focus();
+  document.querySelector('#auth-form [name="username"]')?.focus();
 }
 
 function closeAuth() {
@@ -136,8 +216,7 @@ function closeAuth() {
 
 function requireLogin(screenId) {
   if (!state.account) {
-    authMode = 'login';
-    openAuth(screenId);
+    openAuth(screenId, 'login');
     return;
   }
   showScreen(screenId);
@@ -161,20 +240,26 @@ function renderLobby() {
   document.querySelector('#lobby-note').textContent = `${state.room.RoomName || 'Phòng chờ'} · 5 đội cố định · ${Math.round(state.room.DurationSeconds / 60)} phút · Mục tiêu: ${state.room.RequiredCorrectAnswers} câu đúng/ô${state.room.MaxPlayers ? ` · Tối đa ${state.room.MaxPlayers} người` : ''}`;
   
   const readyIds = new Set(state.room.readyPlayerIds || []);
-  document.querySelector('#ready-button').textContent = state.ready ? 'Hủy sẵn sàng' : 'Tôi đã sẵn sàng';
+  const isMeReady = readyIds.has(state.playerId);
+  state.ready = isMeReady;
+  document.querySelector('#ready-button').textContent = isMeReady ? '✓ Hủy sẵn sàng' : 'Tôi đã sẵn sàng';
+  document.querySelector('#ready-button').className = isMeReady ? 'button button-primary' : 'button button-secondary';
   
   const grid = document.querySelector('#teams-grid');
   grid.innerHTML = state.teams.map((team) => {
     const members = state.players.filter((player) => player.TeamId === team.TeamId);
     const isMyTeam = members.some((player) => player.PlayerId === state.playerId);
     const membersHtml = members.length
-      ? members.map((player) => `<li><span>${escapeHtml(player.PlayerName)}${player.PlayerId === state.playerId ? ' (Bạn)' : ''}</span>${state.isHost && player.PlayerId !== state.playerId ? `<button class="host-kick" data-kick-player="${player.PlayerId}">Xóa</button>` : `<span class="player-state ${readyIds.has(player.PlayerId) ? 'is-ready' : ''}">${readyIds.has(player.PlayerId) ? 'Sẵn sàng' : 'Chờ...'}</span>`}</li>`).join('')
+      ? members.map((player) => `<li><span>${escapeHtml(player.PlayerName)}${player.PlayerId === state.playerId ? ' (Bạn)' : ''}</span>${state.isHost && player.PlayerId !== state.playerId ? `<button class="host-kick" data-kick-player="${player.PlayerId}">Xóa</button>` : `<span class="player-state ${readyIds.has(player.PlayerId) ? 'is-ready' : ''}">${readyIds.has(player.PlayerId) ? '✓ Sẵn sàng' : 'Chờ...'}</span>`}</li>`).join('')
       : '<li class="empty-team">Chưa có ai tham gia</li>';
 
     return `
       <article class="team-card" style="--team-color:${team.Color}">
         <div class="team-card-heading">
-          <h3>${escapeHtml(team.TeamName)}</h3>
+          <div class="team-title-row">
+            <h3 style="color:${teamColor(team.TeamId)}">${escapeHtml(team.TeamName)}</h3>
+            ${state.isHost ? `<button class="team-rename-btn" type="button" data-rename-team="${team.TeamId}" data-team-name="${escapeHtml(team.TeamName)}" title="Host: Đổi tên đội">✏️</button>` : ''}
+          </div>
           <span class="team-count">${members.length} người</span>
         </div>
         <button class="team-choice ${isMyTeam ? 'selected' : ''}" data-team-id="${team.TeamId}" type="button">
@@ -189,13 +274,42 @@ function renderLobby() {
     await emit('room:chooseTeam', { teamId: Number(button.dataset.teamId) });
   }));
 
+  grid.querySelectorAll('[data-rename-team]').forEach((button) => button.addEventListener('click', async (e) => {
+    e.stopPropagation();
+    const teamId = Number(button.dataset.renameTeam);
+    const currentName = button.dataset.teamName;
+    const newName = prompt(`Host: Đổi tên cho "${currentName}":`, currentName);
+    if (newName && newName.trim() && newName.trim() !== currentName) {
+      const res = await emit('team:rename', { teamId, newName: newName.trim() });
+      if (res) tell(`Đã đổi tên đội thành "${newName.trim()}".`);
+    }
+  }));
+
   grid.querySelectorAll('[data-kick-player]').forEach((button) => button.addEventListener('click', async () => {
     if (confirm('Xóa người chơi này khỏi phòng?')) {
       await emit('room:kickPlayer', { playerId: Number(button.dataset.kickPlayer) });
     }
   }));
 
-  document.querySelector('#start-button').hidden = !state.isHost;
+  // Strict Start Game validation for Host:
+  // All players must choose a team, and ALL players must be ready!
+  const startBtn = document.querySelector('#start-button');
+  startBtn.hidden = !state.isHost;
+  if (state.isHost) {
+    const total = state.players.length;
+    const readyCount = state.players.filter((p) => readyIds.has(p.PlayerId)).length;
+    const allHaveTeam = total > 0 && state.players.every((p) => p.TeamId);
+    const allReady = total > 0 && readyCount === total && allHaveTeam;
+
+    startBtn.disabled = !allReady;
+    if (!allHaveTeam) {
+      startBtn.textContent = '⏳ Chờ người chơi chọn đội...';
+    } else if (!allReady) {
+      startBtn.textContent = `⏳ Chờ người chơi sẵn sàng (${readyCount}/${total})`;
+    } else {
+      startBtn.textContent = '⚔️ Bắt đầu trận đấu';
+    }
+  }
 }
 
 // -------------------------------------------------------------
@@ -231,33 +345,34 @@ function getHexTile(territory) {
 
 function teamColor(id) {
   const team = teamById(id);
-  if (!team) return '#475569';
+  if (!team) return '#94a3b8';
   const colorMap = {
     red: '#ef4444',
     blue: '#3b82f6',
     green: '#10b981',
     yellow: '#f59e0b',
-    purple: '#a855f7'
+    purple: '#8b5cf6'
   };
-  return colorMap[team.Color] || team.Color || '#475569';
+  return colorMap[team.Color] || team.Color || '#94a3b8';
 }
 
 function teamFillColor(id) {
   const team = teamById(id);
-  if (!team) return '#243044';
+  if (!team) return '#ffffff';
   const colorMap = {
-    red: '#dc2626',
-    blue: '#2563eb',
-    green: '#059669',
-    yellow: '#d97706',
-    purple: '#9333ea'
+    red: '#fee2e2',
+    blue: '#dbeafe',
+    green: '#d1fae5',
+    yellow: '#fef3c7',
+    purple: '#ede9fe'
   };
-  return colorMap[team.Color] || '#243044';
+  return colorMap[team.Color] || '#ffffff';
 }
 
 function renderTeamsSidebar(game) {
   const container = document.querySelector('#teams-summary-list');
   if (!container) return;
+  const isActualHost = Boolean(state.isHost || (state.room && state.account && Number(state.room.HostAccountId) === Number(state.account.AccountId)));
   
   container.innerHTML = game.teams.map((team) => {
     const territoryCount = game.territories.filter((t) => t.OwnerTeamId === team.TeamId).length;
@@ -270,6 +385,7 @@ function renderTeamsSidebar(game) {
         <div class="team-summary-header">
           <span class="team-badge" style="background:${teamColor(team.TeamId)}"></span>
           <strong>${escapeHtml(team.TeamName)}${isMyTeam ? ' (Đội bạn)' : ''}</strong>
+          ${isActualHost ? `<button class="team-rename-btn" type="button" data-rename-team="${team.TeamId}" data-team-name="${escapeHtml(team.TeamName)}" title="Host: Đổi tên đội">✏️</button>` : ''}
           <span class="team-summary-count">${territoryCount} ô</span>
         </div>
         <div class="team-summary-meta">
@@ -279,6 +395,19 @@ function renderTeamsSidebar(game) {
       </div>
     `;
   }).join('');
+
+  if (isActualHost) {
+    container.querySelectorAll('[data-rename-team]').forEach((button) => button.addEventListener('click', async (e) => {
+      e.stopPropagation();
+      const teamId = Number(button.dataset.renameTeam);
+      const currentName = button.dataset.teamName;
+      const newName = prompt(`Host: Đổi tên cho "${currentName}":`, currentName);
+      if (newName && newName.trim() && newName.trim() !== currentName) {
+        const res = await emit('team:rename', { teamId, newName: newName.trim() });
+        if (res) tell(`Đã đổi tên đội thành "${newName.trim()}".`);
+      }
+    }));
+  }
 }
 
 function renderMap(game) {
@@ -297,21 +426,21 @@ function renderMap(game) {
     }
   }
 
-  // Render Contiguous Zero-Gap Hexagonal Cells (Basic, Clean & Bright)
+  // Render Contiguous Zero-Gap Hexagonal Cells (Modern Light Strategy)
   const regions = game.territories.map((territory) => {
     const tile = getHexTile(territory);
     const isMyTeam = territory.OwnerTeamId === myTeamId;
     const isSelected = state.selected?.territory?.TerritoryId === territory.TerritoryId;
     const isContested = territory.CapturingTeamId && territory.CaptureProgress > 0;
 
-    let fillColor = '#222f44';
-    let fillOpacity = '0.9';
-    let strokeColor = '#475569';
-    let strokeWidth = '1.8';
+    let fillColor = '#ffffff';
+    let fillOpacity = '1';
+    let strokeColor = '#cbd5e1';
+    let strokeWidth = '2';
 
     if (territory.OwnerTeamId) {
       fillColor = teamFillColor(territory.OwnerTeamId);
-      fillOpacity = territory.IsCastle ? '0.92' : '0.65';
+      fillOpacity = '1';
       strokeColor = teamColor(territory.OwnerTeamId);
       strokeWidth = '2.8';
     }
@@ -321,14 +450,14 @@ function renderMap(game) {
     const cy = tile.centroid.y;
 
     if (isSelected) {
-      strokeColor = '#fde047';
+      strokeColor = '#2563eb';
       strokeWidth = '4.5';
     } else if (isMyTeam) {
-      strokeColor = '#4ade80';
-      strokeWidth = '3';
+      strokeColor = '#10b981';
+      strokeWidth = '3.5';
     } else if (territory.IsCastle) {
-      strokeColor = '#fde047';
-      strokeWidth = '3.2';
+      strokeColor = teamColor(territory.OwnerTeamId);
+      strokeWidth = '3.5';
     }
 
     let insideContent = '';
@@ -336,7 +465,7 @@ function renderMap(game) {
       const hpText = territory.IsDestroyed ? '💥 ĐÃ HẠ' : `${territory.CastleHp}/10 HP`;
       insideContent = `
         <text class="tile-icon castle" x="${cx}" y="${cy + 2}" text-anchor="middle">🏰</text>
-        <text class="tile-badge ${territory.IsDestroyed ? 'destroyed' : 'castle-hp'}" x="${cx}" y="${cy + 21}" text-anchor="middle">${hpText}</text>
+        <text class="tile-badge ${territory.IsDestroyed ? 'destroyed' : 'castle-hp'}" x="${cx}" y="${cy + 22}" text-anchor="middle">${hpText}</text>
       `;
     } else if (territory.CaptureProgress > 0) {
       insideContent = `
@@ -355,13 +484,12 @@ function renderMap(game) {
   map.innerHTML = `
     <svg viewBox="0 0 750 510" role="img" aria-label="Bản đồ chiến trường lục giác">
       <defs>
-        <radialGradient id="map-grid-glow" cx="50%" cy="50%" r="70%">
-          <stop offset="0%" stop-color="#1e2d44" />
-          <stop offset="65%" stop-color="#111a28" />
-          <stop offset="100%" stop-color="#0b101a" />
+        <radialGradient id="map-light-canvas" cx="50%" cy="50%" r="70%">
+          <stop offset="0%" stop-color="#ffffff" />
+          <stop offset="100%" stop-color="#f1f5f9" />
         </radialGradient>
       </defs>
-      <rect width="750" height="510" rx="14" fill="url(#map-grid-glow)" stroke="rgba(255, 255, 255, 0.12)" stroke-width="1.5" />
+      <rect width="750" height="510" rx="14" fill="url(#map-light-canvas)" stroke="#e2e8f0" stroke-width="1.5" />
       <g class="contiguous-tiles-group">
         ${regions}
       </g>
@@ -395,16 +523,24 @@ function renderTerritoryPanel() {
   
   let actionButton = '';
   if (selection.canAttack) {
-    if (owner && owner.TeamId !== currentTeam) {
+    if (territory.IsCastle && owner && owner.TeamId !== currentTeam) {
+      actionButton = `<button id="attack-button" class="button button-primary button-block" style="background: linear-gradient(135deg, #dc2626, #b91c1c); border-color: #b91c1c; font-weight: 700;">🏰 CÔNG THÀNH ĐỐI PHƯƠNG (-1 HP/CÂU)</button>`;
+    } else if (owner && owner.TeamId !== currentTeam) {
       actionButton = `<button id="attack-button" class="button button-primary button-block">⚔️ Tranh chấp / Đấu 1v1</button>`;
     } else {
       actionButton = `<button id="attack-button" class="button button-primary button-block">🎯 Trả lời câu hỏi chiếm đất</button>`;
     }
   } else {
-    actionButton = `<button class="button button-secondary button-block" disabled>${escapeHtml(selection.message)}</button>`;
+    if (territory.IsCastle && owner && owner.TeamId !== currentTeam) {
+      actionButton = `<button class="button button-secondary button-block" disabled>🔒 Chưa liền kề (Cần chiếm ô đất mở đường)</button>`;
+    } else {
+      actionButton = `<button class="button button-secondary button-block" disabled>${escapeHtml(selection.message)}</button>`;
+    }
   }
 
-  const devControls = state.isHost ? `
+  // Strict host verification: host account or isHost flag sees dev controls
+  const isActualHost = Boolean(state.isHost || (state.room && state.account && Number(state.room.HostAccountId) === Number(state.account.AccountId)));
+  const devControls = isActualHost ? `
     <div class="dev-controls">
       <h4>HOST TEST CONTROLS</h4>
       ${!territory.IsCastle ? `<button data-dev="capture" class="button button-secondary">TEST +1 CÂU ĐÚNG</button>` : `<button data-dev="damage1" class="button button-secondary">-1 HP THÀNH</button><button data-dev="damage5" class="button button-secondary">-5 HP THÀNH</button>`}
@@ -419,7 +555,7 @@ function renderTerritoryPanel() {
     <p class="territory-message">${escapeHtml(selection.message)}</p>
     <dl>
       <dt>Sở hữu</dt>
-      <dd><strong style="color:${owner?.Color || '#aaa'}">${escapeHtml(owner?.TeamName || 'Đất trung lập')}</strong></dd>
+      <dd><strong style="color:${owner ? teamColor(owner.TeamId) : '#64748b'}">${escapeHtml(owner?.TeamName || 'Đất trung lập')}</strong></dd>
       <dt>Trạng thái</dt>
       <dd>${status}</dd>
       <dt>Liền kề đội bạn</dt>
@@ -430,7 +566,10 @@ function renderTerritoryPanel() {
   `;
 
   panel.querySelector('#attack-button')?.addEventListener('click', async () => {
-    if (owner && owner.TeamId !== currentTeam) {
+    if (territory.IsCastle && owner && owner.TeamId !== currentTeam) {
+      // Direct castle assault
+      await openQuizModal(territory.TerritoryId);
+    } else if (owner && owner.TeamId !== currentTeam) {
       // Initiate 1v1 battle match or quiz
       await start1v1OrQuiz(territory.TerritoryId);
     } else {
@@ -439,35 +578,42 @@ function renderTerritoryPanel() {
     }
   });
 
-  panel.querySelector('[data-dev="capture"]')?.addEventListener('click', async () => {
-    const result = await emit('dev:captureIncrement', { territoryId: territory.TerritoryId });
-    if (result) renderGame(result);
-  });
-  panel.querySelector('[data-dev="damage1"]')?.addEventListener('click', async () => {
-    const result = await emit('dev:castleDamage', { territoryId: territory.TerritoryId, amount: 1 });
-    if (result?.state) renderGame(result.state);
-  });
-  panel.querySelector('[data-dev="damage5"]')?.addEventListener('click', async () => {
-    const result = await emit('dev:castleDamage', { territoryId: territory.TerritoryId, amount: 5 });
-    if (result?.state) renderGame(result.state);
-  });
-  panel.querySelector('[data-dev="eliminate"]')?.addEventListener('click', async () => {
-    const result = await emit('dev:eliminateTeam', { teamId: owner?.TeamId });
-    if (result?.state) renderGame(result.state);
-  });
-  panel.querySelector('[data-dev="reset-territory"]')?.addEventListener('click', async () => {
-    const result = await emit('dev:resetTerritory', { territoryId: territory.TerritoryId });
-    if (result) renderGame(result);
-  });
-  panel.querySelector('[data-dev="reset-game"]')?.addEventListener('click', async () => {
-    const result = await emit('dev:resetGame');
-    if (result) renderGame(result);
-  });
+  if (isActualHost) {
+    panel.querySelector('[data-dev="capture"]')?.addEventListener('click', async () => {
+      const result = await emit('dev:captureIncrement', { territoryId: territory.TerritoryId });
+      if (result) renderGame(result);
+    });
+    panel.querySelector('[data-dev="damage1"]')?.addEventListener('click', async () => {
+      const result = await emit('dev:castleDamage', { territoryId: territory.TerritoryId, amount: 1 });
+      if (result?.state) renderGame(result.state);
+    });
+    panel.querySelector('[data-dev="damage5"]')?.addEventListener('click', async () => {
+      const result = await emit('dev:castleDamage', { territoryId: territory.TerritoryId, amount: 5 });
+      if (result?.state) renderGame(result.state);
+    });
+    panel.querySelector('[data-dev="eliminate"]')?.addEventListener('click', async () => {
+      const result = await emit('dev:eliminateTeam', { teamId: owner?.TeamId });
+      if (result?.state) renderGame(result.state);
+    });
+    panel.querySelector('[data-dev="reset-territory"]')?.addEventListener('click', async () => {
+      const result = await emit('dev:resetTerritory', { territoryId: territory.TerritoryId });
+      if (result) renderGame(result);
+    });
+    panel.querySelector('[data-dev="reset-game"]')?.addEventListener('click', async () => {
+      const result = await emit('dev:resetGame');
+      if (result) renderGame(result);
+    });
+  }
 }
 
 function renderGame(game) {
   state.game = game;
-  state.room = { RoomCode: game.roomCode, Status: game.status };
+  state.room = {
+    ...(state.room || {}),
+    RoomCode: game.roomCode,
+    Status: game.status,
+    HostAccountId: game.hostAccountId || state.room?.HostAccountId
+  };
   state.teams = game.teams;
   state.players = game.players;
 
@@ -512,16 +658,27 @@ async function openQuizModal(territoryId) {
 
   state.currentQuiz = { ...questionData, territoryId, startTime: Date.now() };
 
+  const isCastle = Boolean(questionData.isCastle);
   const modal = document.querySelector('#quiz-modal');
-  document.querySelector('#quiz-territory-title').textContent = questionData.territoryName;
-  document.querySelector('#quiz-category-tag').textContent = questionData.category || 'Triết học Mác – Lênin';
+  document.querySelector('#quiz-territory-title').textContent = isCastle ? `🏰 ${questionData.territoryName}` : questionData.territoryName;
+  document.querySelector('#quiz-category-tag').textContent = isCastle ? '🏰 CÔNG THÀNH TRÌ ĐỐI PHƯƠNG' : (questionData.category || 'Triết học Mác – Lênin');
   document.querySelector('#quiz-question-text').textContent = questionData.questionText;
 
-  const currentProg = questionData.currentProgress || 0;
-  const reqProg = questionData.requiredProgress || 7;
-  const pct = Math.round((currentProg / reqProg) * 100);
-  document.querySelector('#quiz-progress-bar').style.width = `${pct}%`;
-  document.querySelector('#quiz-goal-label').textContent = `Mục tiêu: Đạt ${reqProg} câu đúng (Hiện tại: ${currentProg}/${reqProg})`;
+  const bar = document.querySelector('#quiz-progress-bar');
+  if (isCastle) {
+    const hp = questionData.castleHp ?? 10;
+    const pct = Math.round((hp / 10) * 100);
+    bar.style.width = `${pct}%`;
+    bar.style.backgroundColor = '#dc2626';
+    document.querySelector('#quiz-goal-label').innerHTML = `🩸 Máu thành đối phương: <strong>${hp}/10 HP</strong> (Mỗi câu đúng -1 HP. Về 0 để san bằng và chiếm thành!)`;
+  } else {
+    const currentProg = questionData.currentProgress || 0;
+    const reqProg = questionData.requiredProgress || 7;
+    const pct = Math.round((currentProg / reqProg) * 100);
+    bar.style.width = `${pct}%`;
+    bar.style.backgroundColor = '';
+    document.querySelector('#quiz-goal-label').textContent = `Mục tiêu: Đạt ${reqProg} câu đúng (Hiện tại: ${currentProg}/${reqProg})`;
+  }
 
   const optionsGrid = document.querySelector('#quiz-options-grid');
   const options = [
@@ -582,7 +739,16 @@ async function handleQuizAnswerSubmit(answer, timeMs) {
 
   if (result?.correct) {
     feedback.className = 'quiz-feedback success';
-    feedback.innerHTML = `<strong>✓ CHÍNH XÁC!</strong> +1 Câu đúng cho đội bạn! (${result.progress}/${result.requiredProgress})`;
+    if (result.isCastle || quiz.isCastle) {
+      if (result.castleDestroyed) {
+        feedback.innerHTML = `<strong>💥 CHIẾM THÀNH THÀNH CÔNG!</strong><br />Thành trì đối phương đã bị san phẳng hoàn toàn! Đội đối phương bị loại và thành này thuộc về bạn!`;
+      } else {
+        const remainingHp = result.castleHp ?? Math.max(0, (quiz.castleHp || 10) - 1);
+        feedback.innerHTML = `<strong>⚔️ CÔNG THÀNH CHÍNH XÁC!</strong> -1 HP thành đối phương!<br />(Máu thành còn: <strong>${remainingHp}/10 HP</strong>)`;
+      }
+    } else {
+      feedback.innerHTML = `<strong>✓ CHÍNH XÁC!</strong> +1 Câu đúng cho đội bạn! (${result.progress}/${result.requiredProgress})`;
+    }
     
     setTimeout(() => {
       document.querySelector('#quiz-modal').hidden = true;
@@ -590,7 +756,7 @@ async function handleQuizAnswerSubmit(answer, timeMs) {
       if (result.isCaptured) {
         tell(`🎉 Đội bạn đã chiếm thành công ${quiz.territoryName}!`);
       }
-    }, 1200);
+    }, 1400);
   } else {
     feedback.className = 'quiz-feedback error';
     feedback.innerHTML = `<strong>✗ SAI RỒI!</strong> Đáp án đúng là <strong>${result?.correctAnswer || ''}</strong>.<br />Bạn bị OUT 15 giây!`;
@@ -817,9 +983,15 @@ document.querySelector('#profile-button').addEventListener('click', () => {
 });
 document.querySelector('#auth-close').addEventListener('click', closeAuth);
 document.querySelector('#auth-modal').addEventListener('click', (e) => { if (e.target.id === 'auth-modal') closeAuth(); });
+
+document.querySelector('#auth-tab-login')?.addEventListener('click', () => setAuthMode('login'));
+document.querySelector('#auth-tab-register')?.addEventListener('click', () => setAuthMode('register'));
+document.querySelector('#auth-tab-forgot')?.addEventListener('click', () => setAuthMode('forgot'));
+document.querySelector('#auth-forgot-link')?.addEventListener('click', () => setAuthMode('forgot'));
+
 document.querySelector('#auth-toggle').addEventListener('click', () => {
-  authMode = authMode === 'login' ? 'register' : 'login';
-  openAuth(authReturnScreen);
+  if (authMode === 'login') setAuthMode('register');
+  else setAuthMode('login');
 });
 
 // Quick Join from Home Banner
@@ -829,25 +1001,19 @@ document.querySelector('#quick-join-form')?.addEventListener('submit', async (e)
   const roomCode = String(form.get('roomCode') || '').trim();
   const username = String(form.get('username') || '').trim();
 
-  if (!state.account || state.account.Username !== username) {
-    // Attempt login or register with default password
-    let auth = await emit('auth:login', { username, password: '123' });
-    if (!auth) {
-      auth = await emit('auth:register', { username, password: '123' });
-    }
-    if (auth) {
-      saveAuthState(auth);
-      renderProfile();
-    } else {
-      tell('Không thể xác thực nickname.', true);
-      return;
-    }
+  if (!state.account) {
+    state.pendingJoinRoomCode = roomCode;
+    openAuth(null, 'login');
+    const userInput = document.querySelector('#auth-form [name="username"]');
+    if (userInput) userInput.value = username;
+    tell('Vui lòng đăng nhập hoặc tạo tài khoản để vào phòng thi đấu.', false);
+    return;
   }
 
   const result = await emit('room:join', { roomCode });
   if (result) {
     state.playerId = result.player.PlayerId;
-    state.isHost = result.isHost;
+    state.isHost = Boolean(result.isHost);
     applyRoomState(result.state);
   }
 });
@@ -855,17 +1021,42 @@ document.querySelector('#quick-join-form')?.addEventListener('submit', async (e)
 document.querySelector('#auth-form').addEventListener('submit', async (event) => {
   event.preventDefault();
   const form = new FormData(event.currentTarget);
-  const auth = await emit(authMode === 'register' ? 'auth:register' : 'auth:login', {
-    username: form.get('username'),
-    password: form.get('password')
-  });
+  const username = String(form.get('username') || '').trim();
+  let auth = null;
+
+  if (authMode === 'register') {
+    const password = String(form.get('password') || '');
+    auth = await emit('auth:register', { username, password });
+  } else if (authMode === 'forgot') {
+    const newPassword = String(form.get('newPassword') || '');
+    auth = await emit('auth:resetPassword', { username, newPassword });
+    if (auth) tell('Đặt lại mật khẩu thành công!');
+  } else {
+    const password = String(form.get('password') || '');
+    auth = await emit('auth:login', { username, password });
+  }
+
   if (!auth) return;
   saveAuthState(auth);
   renderProfile();
   document.querySelector('#auth-modal').hidden = true;
+  event.currentTarget.reset();
+
+  if (state.pendingJoinRoomCode) {
+    const code = state.pendingJoinRoomCode;
+    state.pendingJoinRoomCode = null;
+    const result = await emit('room:join', { roomCode: code });
+    if (result) {
+      state.playerId = result.player.PlayerId;
+      state.isHost = Boolean(result.isHost);
+      applyRoomState(result.state);
+      tell(`Chào ${auth.account.Username}! Đã vào phòng ${code}.`);
+      return;
+    }
+  }
+
   const next = authReturnScreen;
   authReturnScreen = null;
-  event.currentTarget.reset();
   if (next) showScreen(next);
   tell(`Chào ${auth.account.Username}!`);
 });
@@ -993,5 +1184,198 @@ socket.on('game:timer', ({ remainingTime }) => {
   if (timerEl) timerEl.textContent = formatTime(remainingTime);
 });
 socket.on('game:end', renderResults);
+
+// -------------------------------------------------------------
+// ROOM TEMPLATES & PREPARED GAMES (Kahoot style)
+// -------------------------------------------------------------
+function switchCreateTab(tabId) {
+  document.querySelectorAll('.create-tab-btn').forEach((btn) => {
+    btn.classList.toggle('active', btn.dataset.tabTarget === tabId);
+  });
+  document.querySelectorAll('.create-tab-content').forEach((content) => {
+    content.style.display = content.id === tabId ? 'block' : 'none';
+  });
+}
+
+document.querySelectorAll('.create-tab-btn').forEach((btn) => {
+  btn.addEventListener('click', () => switchCreateTab(btn.dataset.tabTarget));
+});
+
+async function loadRoomTemplates() {
+  const container = document.querySelector('#room-templates-list');
+  const badge = document.querySelector('#template-badge');
+  const quickBar = document.querySelector('#quick-templates-bar');
+  const quickPills = document.querySelector('#quick-templates-pills');
+
+  if (!container) return;
+  if (!state.account) {
+    container.innerHTML = '<p class="muted">Vui lòng đăng nhập tài khoản để xem các phòng đã chuẩn bị trước.</p>';
+    if (badge) badge.style.display = 'none';
+    if (quickBar) quickBar.style.display = 'none';
+    return;
+  }
+
+  container.innerHTML = '<p class="muted">Đang tải danh sách phòng đã chuẩn bị...</p>';
+  const templates = await emit('room:templates');
+  if (!templates || !templates.length) {
+    container.innerHTML = '<p class="muted">Chưa có phòng nào được lưu trước. Hãy tạo phòng mới để hệ thống tự động ghi nhớ cấu hình cho lần sau!</p>';
+    if (badge) badge.style.display = 'none';
+    if (quickBar) quickBar.style.display = 'none';
+    return;
+  }
+
+  // Deduplicate templates by RoomName + DurationSeconds + RequiredCorrectAnswers + QuestionListJson
+  const seen = new Set();
+  const uniqueTemplates = templates.filter((t) => {
+    const key = `${t.RoomName}_${t.DurationSeconds}_${t.RequiredCorrectAnswers}_${t.QuestionListJson}`;
+    if (seen.has(key)) return false;
+    seen.add(key);
+    return true;
+  });
+
+  if (badge) {
+    badge.textContent = uniqueTemplates.length;
+    badge.style.display = uniqueTemplates.length > 0 ? 'inline-block' : 'none';
+  }
+
+  // Quick Play Bar on Tab 1
+  if (quickBar && quickPills && uniqueTemplates.length > 0) {
+    quickBar.style.display = 'flex';
+    quickPills.innerHTML = uniqueTemplates.slice(0, 3).map((t, idx) => `
+      <button type="button" class="quick-pill-btn" data-play-template="${idx}">
+        ▶️ ${escapeHtml(t.RoomName)} (${Math.round((t.DurationSeconds || 600) / 60)}p)
+      </button>
+    `).join('');
+  }
+
+  // Full list on Tab 2
+  container.innerHTML = uniqueTemplates.map((t, idx) => {
+    const durationMin = Math.round((t.DurationSeconds || 600) / 60);
+    let questions = [];
+    try { questions = JSON.parse(t.QuestionListJson || '[]'); } catch {}
+    const qCount = questions.length;
+    const dateStr = t.CreatedAt ? new Date(t.CreatedAt).toLocaleDateString('vi-VN', { month: 'numeric', day: 'numeric', hour: '2-digit', minute: '2-digit' }) : '';
+
+    return `
+      <div class="template-clean-item" data-template-index="${idx}">
+        <div class="template-clean-info">
+          <strong class="template-clean-title">${escapeHtml(t.RoomName)}</strong>
+          <div class="template-clean-badges">
+            <span>⏱️ ${durationMin} phút</span>
+            <span>🎯 ${t.RequiredCorrectAnswers || 7} câu đúng/ô</span>
+            <span>📝 ${qCount > 0 ? `${qCount} câu hỏi tự soạn` : '10 câu test (1+1=2)'}</span>
+            ${dateStr ? `<span>📅 ${dateStr}</span>` : ''}
+          </div>
+        </div>
+        <div class="template-clean-actions">
+          <button type="button" class="button button-primary button-sm" data-play-template="${idx}">▶️ Chơi ngay</button>
+          <button type="button" class="button button-secondary button-sm" data-edit-template="${idx}">✏️ Sửa</button>
+          <button type="button" class="button button-danger button-sm" data-delete-template="${idx}">🗑️ Xóa</button>
+        </div>
+      </div>
+    `;
+  }).join('');
+
+  // Quick Play handler (both on quick-pills and clean items)
+  document.querySelectorAll('[data-play-template]').forEach((btn) => {
+    btn.addEventListener('click', async () => {
+      const idx = Number(btn.dataset.playTemplate);
+      const t = uniqueTemplates[idx];
+      if (!t) return;
+      const originalText = btn.textContent;
+      btn.disabled = true;
+      btn.textContent = '⏳ Đang mở phòng...';
+      let questions = [];
+      try { questions = JSON.parse(t.QuestionListJson || '[]'); } catch {}
+      const result = await emit('room:create', {
+        roomName: t.RoomName,
+        durationMinutes: Math.round((t.DurationSeconds || 600) / 60),
+        maxPlayers: t.MaxPlayers,
+        requiredCorrectAnswers: t.RequiredCorrectAnswers || 7,
+        questions
+      });
+      btn.disabled = false;
+      btn.textContent = originalText;
+      if (result) {
+        state.playerId = result.player.PlayerId;
+        state.isHost = true;
+        applyRoomState(result.state);
+        tell(`Đã mở phòng "${t.RoomName}". Mã PIN: ${result.room.RoomCode}`);
+      }
+    });
+  });
+
+  // Edit Template handler
+  container.querySelectorAll('[data-edit-template]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const idx = Number(btn.dataset.editTemplate);
+      const t = uniqueTemplates[idx];
+      if (!t) return;
+      const modal = document.querySelector('#edit-room-modal');
+      document.querySelector('#edit-room-id').value = t.RoomId;
+      document.querySelector('#edit-room-name').value = t.RoomName || '';
+      document.querySelector('#edit-duration').value = Math.round((t.DurationSeconds || 600) / 60);
+      document.querySelector('#edit-required-progress').value = t.RequiredCorrectAnswers || 7;
+      document.querySelector('#edit-max-players').value = t.MaxPlayers || '';
+      let questions = [];
+      try { questions = JSON.parse(t.QuestionListJson || '[]'); } catch {}
+      document.querySelector('#edit-questions').value = questions.join('\n');
+      modal.hidden = false;
+    });
+  });
+
+  // Delete Template handler
+  container.querySelectorAll('[data-delete-template]').forEach((btn) => {
+    btn.addEventListener('click', async () => {
+      const idx = Number(btn.dataset.deleteTemplate);
+      const t = uniqueTemplates[idx];
+      if (!t) return;
+      if (confirm(`Bạn có chắc chắn muốn xóa phòng "${t.RoomName}" không? Thao tác này sẽ xóa phòng khỏi danh sách chuẩn bị.`)) {
+        const res = await emit('room:deleteTemplate', { roomId: t.RoomId });
+        if (res) {
+          tell(`Đã xóa phòng "${t.RoomName}" thành công.`);
+          loadRoomTemplates();
+        }
+      }
+    });
+  });
+}
+
+// Edit room modal events
+document.querySelector('#edit-room-close')?.addEventListener('click', () => {
+  document.querySelector('#edit-room-modal').hidden = true;
+});
+document.querySelector('#edit-room-cancel-btn')?.addEventListener('click', () => {
+  document.querySelector('#edit-room-modal').hidden = true;
+});
+
+document.querySelector('#edit-room-form')?.addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const form = new FormData(e.currentTarget);
+  const roomId = Number(form.get('roomId'));
+  const roomName = String(form.get('roomName') || '').trim();
+  const durationMinutes = Number(form.get('durationMinutes'));
+  const requiredCorrectAnswers = Number(form.get('requiredCorrectAnswers'));
+  const maxPlayers = form.get('maxPlayers');
+  const questions = String(form.get('questions') || '').split('\n').filter(Boolean);
+
+  const res = await emit('room:updateTemplate', {
+    roomId,
+    roomName,
+    durationMinutes,
+    requiredCorrectAnswers,
+    maxPlayers,
+    questions
+  });
+  if (res) {
+    document.querySelector('#edit-room-modal').hidden = true;
+    tell(`Đã cập nhật phòng "${roomName}" thành công.`);
+    loadRoomTemplates();
+  }
+});
+
+document.querySelector('#refresh-templates-btn')?.addEventListener('click', () => {
+  loadRoomTemplates();
+});
 
 renderProfile();

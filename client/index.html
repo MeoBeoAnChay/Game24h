@@ -15,7 +15,7 @@
     <header class="site-header">
       <a class="brand" href="#home" aria-label="MLN111">
         <span class="brand-badge">MLN111</span>
-        <span class="brand-title">TRIẾT HỌC MÁC - LÊNIN</span>
+        <span class="brand-title">HỌC TRIẾT HAY MẤT ĐẤT</span>
       </a>
       <div class="header-actions">
         <p id="connection-status" class="connection-status" role="status">Đang kết nối…</p>
@@ -31,32 +31,38 @@
       <section id="home-screen" class="screen hero-screen">
         <div class="hero-content">
           <div class="hero-banner">
-            <div class="hero-glow"></div>
-            <div class="hero-emblem">☭</div>
-            <h1 class="hero-title">TRIẾT HỌC<br /><span class="highlight">MÁC – LÊNIN</span></h1>
-            <p class="hero-tagline">CHIẾM LÃNH THỔ · TRẢ LỜI KIẾN THỨC · GIÀNH CHIẾN THẮNG</p>
+            <div class="hero-pill-badge">
+              <span class="pulse-dot"></span>
+              ĐẠI CHIẾN TRI THỨC TRIẾT HỌC MÁC – LÊNIN
+            </div>
+            <h1 class="hero-title">HỌC TRIẾT<br /><span class="highlight">HAY MẤT ĐẤT</span></h1>
+            <p class="hero-tagline">CHIẾM LÃNH THỔ · TRANH BIỆN TRI THỨC · GIÀNH CHIẾN THẮNG ĐỒNG ĐỘI</p>
             <div class="hero-meta-badges">
-              <span class="meta-tag">🏰 5 Nhóm</span>
-              <span class="meta-tag">⏱️ 10 Phút</span>
-              <span class="meta-tag">🧠 Kiến thức + Chiến thuật</span>
+              <span class="meta-tag">🏰 5 Phe chiến đấu</span>
+              <span class="meta-tag">⏱️ 10 Phút tốc chiến</span>
+              <span class="meta-tag">🧠 55+ Câu hỏi MLN111</span>
+              <span class="meta-tag">⚔️ Đấu trí 1v1</span>
             </div>
           </div>
 
           <div class="hero-auth-card card">
-            <h2>THAM GIA TRÒ CHƠI</h2>
+            <div class="card-header">
+              <h2>VÀO TRẬN CHIẾN</h2>
+              <p class="card-subtitle">Nhập mã phòng và nickname để tham gia ngay</p>
+            </div>
             <form id="quick-join-form">
               <label>
-                Mã phòng
+                Mã phòng thi đấu (6 số)
                 <input name="roomCode" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" required placeholder="VD: 123456" />
               </label>
               <label>
-                Tên người chơi / Nickname
-                <input name="username" required minlength="2" maxlength="50" placeholder="VD: Nguyễn Văn A" />
+                Tên hiển thị / Nickname
+                <input name="username" required minlength="2" maxlength="50" placeholder="VD: Triết Gia Trẻ" />
               </label>
               <button class="button button-primary button-large" type="submit">Tham gia ngay</button>
             </form>
-            <div class="hero-card-divider"><span>hoặc</span></div>
-            <button class="button button-secondary button-block" data-route="create-screen">Tạo phòng mới (Host)</button>
+            <div class="hero-card-divider"><span>HOẶC</span></div>
+            <button class="button button-secondary button-block" data-route="create-screen">👑 Tạo phòng mới (Host)</button>
           </div>
         </div>
       </section>
@@ -64,40 +70,86 @@
       <!-- 2. Thiết lập phòng (Host) -->
       <section id="create-screen" class="screen form-screen" hidden>
         <button class="back-link" data-open-screen="home-screen">← Trang chủ</button>
-        <p class="eyebrow">HOST DASHBOARD</p>
-        <h2>Thiết lập phòng thi đấu</h2>
-        <form id="create-form" class="card form-card room-settings-form">
-          <h3>Cấu hình trận chiến</h3>
-          <label>
-            Tên phòng đấu
-            <input name="roomName" required minlength="3" maxlength="100" value="Đại chiến Triết học Mác - Lênin" />
-          </label>
-          <div class="form-columns">
-            <label>
-              Số đội tham gia
-              <input value="5 Đội cố định" disabled />
-              <span>Gồm: Đội Đỏ, Đội Xanh, Đội Xanh Lá, Đội Vàng, Đội Tím.</span>
-            </label>
-            <label>
-              Thời lượng (phút)
-              <input name="durationMinutes" type="number" min="1" max="120" value="10" required />
-            </label>
-            <label>
-              Giới hạn thành viên
-              <input name="maxPlayers" type="number" min="2" max="500" placeholder="Không giới hạn" />
-            </label>
-            <label>
-              Số câu đúng cần để chiếm đất
-              <input name="requiredCorrectAnswers" type="number" min="1" max="100" value="7" required />
-              <span>Mặc định: 7 câu trả lời đúng.</span>
-            </label>
+        <div class="screen-header">
+          <p class="eyebrow">HOST DASHBOARD</p>
+          <h2>Thiết lập phòng thi đấu</h2>
+        </div>
+
+        <!-- Clean Navigation Tabs: Tạo mới vs Mẫu đã lưu -->
+        <div class="create-nav-tabs">
+          <button type="button" class="create-tab-btn active" data-tab-target="tab-new-room">
+            ✨ Tạo phòng mới
+          </button>
+          <button type="button" class="create-tab-btn" data-tab-target="tab-saved-rooms">
+            📂 Mẫu phòng đã chuẩn bị <span id="template-badge" class="badge-count" style="display:none">0</span>
+          </button>
+        </div>
+
+        <!-- TAB 1: FORM TẠO PHÒNG MỚI (Spacious, Basic, Clean) -->
+        <div id="tab-new-room" class="create-tab-content">
+          <form id="create-form" class="card form-card room-settings-card">
+            <div class="form-group">
+              <label for="create-room-name">Tên phòng thi đấu</label>
+              <input id="create-room-name" name="roomName" required minlength="3" maxlength="100" value="Đại chiến Triết học Mác - Lênin" placeholder="Nhập tên phòng..." />
+            </div>
+
+            <div class="settings-row">
+              <div class="form-group">
+                <label for="create-duration">Thời lượng (phút)</label>
+                <input id="create-duration" name="durationMinutes" type="number" min="1" max="120" value="10" required />
+              </div>
+
+              <div class="form-group">
+                <label for="create-required-progress">Số câu đúng chiếm ô</label>
+                <input id="create-required-progress" name="requiredCorrectAnswers" type="number" min="1" max="100" value="7" required />
+              </div>
+
+              <div class="form-group">
+                <label for="create-max-players">Giới hạn người chơi</label>
+                <input id="create-max-players" name="maxPlayers" type="number" min="2" max="500" placeholder="Không giới hạn" />
+              </div>
+            </div>
+
+            <div class="team-info-banner">
+              <span>🛡️ <strong>5 Đội tham chiến cố định:</strong> Host có thể đổi tên từng đội trong phòng chờ hoặc trong khi chơi.</span>
+            </div>
+
+            <div class="form-group">
+              <label for="create-questions">
+                Câu hỏi tự soạn thêm (tùy chọn)
+                <span class="label-hint">Mỗi dòng một câu hỏi. Để trống để sử dụng bộ 10 câu hỏi test (1 + 1 = 2).</span>
+              </label>
+              <textarea id="create-questions" name="questions" rows="3" placeholder="Nhập thêm câu hỏi tự soạn nếu muốn (mỗi dòng một câu)..."></textarea>
+            </div>
+
+            <button class="button button-primary button-large create-submit-btn" type="submit">
+              🚀 Tạo phòng & Lấy mã PIN
+            </button>
+
+            <!-- Quick Play Bar if recent rooms exist -->
+            <div id="quick-templates-bar" class="quick-templates-bar" style="display: none;">
+              <span class="quick-title">⚡ Mở nhanh phòng đã chuẩn bị trước:</span>
+              <div id="quick-templates-pills" class="quick-pills"></div>
+            </div>
+          </form>
+        </div>
+
+        <!-- TAB 2: DANH SÁCH MẪU PHÒNG ĐÃ CHUẨN BỊ (Full Width, Clear, Kahoot style) -->
+        <div id="tab-saved-rooms" class="create-tab-content" style="display: none;">
+          <div class="card form-card room-settings-card">
+            <div class="saved-rooms-top">
+              <div>
+                <h3>🎮 Danh sách phòng đã chuẩn bị trước</h3>
+                <p class="muted">Các phòng bạn đã tạo được lưu tại đây. Chỉ cần ấn <strong>"Chơi ngay"</strong> để mở mã phòng thi đấu tức thì!</p>
+              </div>
+              <button id="refresh-templates-btn" class="button button-secondary button-sm" type="button">🔄 Làm mới</button>
+            </div>
+
+            <div id="room-templates-list" class="templates-list-clean">
+              <p class="muted">Đang tải danh sách phòng...</p>
+            </div>
           </div>
-          <label>
-            Tùy chọn thêm câu hỏi bổ sung
-            <textarea name="questions" rows="3" placeholder="Tùy chọn: Nhập thêm câu hỏi (mỗi dòng một câu). Để trống để sử dụng toàn bộ 55+ câu hỏi chuẩn Triết học Mác – Lênin (MLN111)."></textarea>
-          </label>
-          <button class="button button-primary button-large" type="submit">Hoàn thành & Mở phòng</button>
-        </form>
+        </div>
       </section>
 
       <!-- 3. Màn hình Vào phòng (Join Room) -->
@@ -284,26 +336,84 @@
       </section>
     </div>
 
-    <!-- Modal Tài khoản (Đăng nhập / Đăng ký) -->
+    <!-- Modal Tài khoản (Đăng nhập / Đăng ký / Quên mật khẩu) -->
     <div id="auth-modal" class="modal-backdrop" hidden>
       <section class="auth-modal card" role="dialog" aria-modal="true" aria-labelledby="auth-title">
         <button id="auth-close" class="modal-close" type="button" aria-label="Đóng">×</button>
-        <p class="eyebrow">TÀI KHOẢN NGƯỜI CHƠI</p>
-        <h2 id="auth-title">Đăng nhập</h2>
-        <form id="auth-form" class="form-card">
-          <label>
-            Tên người dùng
-            <input name="username" required minlength="2" maxlength="50" autocomplete="username" />
+        <div class="auth-tabs">
+          <button id="auth-tab-login" class="auth-tab active" type="button">Đăng nhập</button>
+          <button id="auth-tab-register" class="auth-tab" type="button">Đăng ký</button>
+          <button id="auth-tab-forgot" class="auth-tab" type="button">Quên mật khẩu</button>
+        </div>
+        <div class="auth-heading">
+          <h2 id="auth-title">Đăng nhập</h2>
+          <p id="auth-desc" class="auth-desc">Đăng nhập để lưu tiến độ và tham gia các trận chiến</p>
+        </div>
+        <form id="auth-form" class="form-card auth-form-card">
+          <label id="auth-username-label">
+            Tên người dùng / Tài khoản
+            <input name="username" required minlength="2" maxlength="50" autocomplete="username" placeholder="Nhập tên tài khoản..." />
           </label>
-          <label>
+          <label id="auth-password-label">
             Mật khẩu
-            <input name="password" type="password" required minlength="3" autocomplete="current-password" />
+            <input name="password" type="password" minlength="3" autocomplete="current-password" placeholder="Nhập mật khẩu..." />
           </label>
+          <label id="auth-new-password-label" hidden>
+            Mật khẩu mới
+            <input name="newPassword" type="password" minlength="3" autocomplete="new-password" placeholder="Nhập mật khẩu mới..." />
+          </label>
+          <div id="auth-actions-row" class="auth-actions-row">
+            <button id="auth-forgot-link" class="text-link" type="button">Quên mật khẩu?</button>
+          </div>
           <button id="auth-submit" class="button button-primary button-large" type="submit">Đăng nhập</button>
-          <button id="auth-toggle" class="text-button" type="button">Chưa có tài khoản? Đăng ký</button>
+          <button id="auth-toggle" class="text-button" type="button">Chưa có tài khoản? Đăng ký ngay</button>
         </form>
       </section>
     </div>
+
+    <!-- Modal Chỉnh sửa phòng thi đấu -->
+    <div id="edit-room-modal" class="modal-backdrop" hidden>
+      <section class="auth-modal card" role="dialog" aria-modal="true" style="width: min(94vw, 600px); max-height: 90vh; overflow-y: auto;">
+        <button id="edit-room-close" class="modal-close" type="button" aria-label="Đóng">×</button>
+        <div class="auth-heading">
+          <h2>✏️ Chỉnh sửa phòng thi đấu</h2>
+          <p class="auth-desc">Cập nhật thông tin cấu hình và danh sách câu hỏi</p>
+        </div>
+        <form id="edit-room-form" class="auth-form" style="display: flex; flex-direction: column; gap: 1rem; margin-top: 1rem;">
+          <input type="hidden" id="edit-room-id" name="roomId" />
+          <div class="form-group">
+            <label for="edit-room-name">Tên phòng thi đấu</label>
+            <input id="edit-room-name" name="roomName" required minlength="3" maxlength="100" />
+          </div>
+          <div class="settings-row" style="grid-template-columns: 1fr 1fr 1fr;">
+            <div class="form-group">
+              <label for="edit-duration">Thời lượng (phút)</label>
+              <input id="edit-duration" name="durationMinutes" type="number" min="1" max="120" required />
+            </div>
+            <div class="form-group">
+              <label for="edit-required-progress">Số câu đúng</label>
+              <input id="edit-required-progress" name="requiredCorrectAnswers" type="number" min="1" max="100" required />
+            </div>
+            <div class="form-group">
+              <label for="edit-max-players">Số người chơi</label>
+              <input id="edit-max-players" name="maxPlayers" type="number" min="2" max="500" placeholder="Không giới hạn" />
+            </div>
+          </div>
+          <div class="form-group">
+            <label for="edit-questions">
+              Câu hỏi chuẩn bị trước
+              <span class="label-hint">Mỗi dòng một câu hỏi. Để trống để dùng 10 câu hỏi test.</span>
+            </label>
+            <textarea id="edit-questions" name="questions" rows="3" placeholder="Nhập câu hỏi nếu muốn..."></textarea>
+          </div>
+          <div style="display: flex; gap: 0.75rem; margin-top: 0.5rem;">
+            <button class="button button-primary button-large" type="submit" style="flex: 1;">💾 Lưu thay đổi</button>
+            <button class="button button-secondary button-large" type="button" id="edit-room-cancel-btn">Hủy</button>
+          </div>
+        </form>
+      </section>
+    </div>
+
 
     <!-- Thông báo nổi Toast Notice -->
     <p id="notice" class="notice" aria-live="polite" hidden></p>

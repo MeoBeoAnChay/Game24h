@@ -1,6 +1,8 @@
 const roomService = require('../services/roomService');
 const gameService = require('../services/gameService');
 const playerRepository = require('../repositories/playerRepository');
+const teamRepository = require('../repositories/teamRepository');
+const roomRepository = require('../repositories/roomRepository');
 const authService = require('../services/authService');
 const crypto = require('crypto');
 
@@ -118,6 +120,11 @@ function registerGameSocket(io) {
       return createAuthenticatedSession(socket, account);
     }));
 
+    socket.on('auth:resetPassword', ({ username, newPassword } = {}, ...args) => reply(getAck(args), async () => {
+      const account = await authService.resetPassword(username, newPassword);
+      return createAuthenticatedSession(socket, account);
+    }));
+
     socket.on('auth:logout', (...args) => reply(getAck(args), async () => {
       const session = sessions.get(socket.id);
       if (session?.authToken) authTokens.delete(session.authToken);
@@ -139,7 +146,7 @@ function registerGameSocket(io) {
       const session = requireAccount(socket);
       const result = await roomService.joinRoom(roomCode, session.account);
       const canonicalCode = result.room.RoomCode;
-      const isHost = result.room.HostAccountId === session.account.AccountId;
+      const isHost = Number(result.room.HostAccountId) === Number(session.account.AccountId);
       sessions.set(socket.id, { ...session, roomCode: canonicalCode, playerId: result.player.PlayerId, isHost });
       socket.join(canonicalCode);
       socket.to(canonicalCode).emit('room:playerJoined', result.player);
@@ -174,6 +181,55 @@ function registerGameSocket(io) {
       const state = await roomService.getRoomState(session.roomCode);
       io.to(session.roomCode).emit('room:state', state);
       return state;
+    }));
+
+    socket.on('team:rename', ({ teamId, newName } = {}, ...args) => reply(getAck(args), async () => {
+      const session = requireHost(socket);
+      const name = String(newName || '').trim();
+      if (!name || name.length > 50) throw new Error('Tên đội cần từ 1 đến 50 ký tự.');
+      await teamRepository.updateName(teamId, name);
+      const roomState = await roomService.getRoomState(session.roomCode);
+      io.to(session.roomCode).emit('room:state', roomState);
+      if (roomState.room.Status === 'RUNNING') {
+        const gameState = await gameService.getGameState(session.roomCode);
+        io.to(session.roomCode).emit('game:state', gameState);
+      }
+      return { success: true, teamId, teamName: name };
+    }));
+
+    socket.on('room:templates', (...args) => reply(getAck(args), async () => {
+      const session = requireAccount(socket);
+      return roomRepository.findHistoryByHost(session.account.AccountId);
+    }));
+
+    socket.on('room:deleteTemplate', ({ roomId } = {}, ...args) => reply(getAck(args), async () => {
+      const session = requireAccount(socket);
+      if (!roomId) throw new Error('Mã phòng không hợp lệ.');
+      await roomRepository.deleteRoom(Number(roomId), session.account.AccountId);
+      return { success: true, roomId };
+    }));
+
+    socket.on('room:updateTemplate', ({ roomId, roomName, durationMinutes, maxPlayers, requiredCorrectAnswers, questions } = {}, ...args) => reply(getAck(args), async () => {
+      const session = requireAccount(socket);
+      if (!roomId) throw new Error('Mã phòng không hợp lệ.');
+      const name = String(roomName || '').trim();
+      if (name.length < 3 || name.length > 100) throw new Error('Tên phòng cần từ 3 đến 100 ký tự.');
+      const dur = Number(durationMinutes || 10);
+      if (!Number.isInteger(dur) || dur < 1 || dur > 120) throw new Error('Thời lượng phải từ 1 đến 120 phút.');
+      const reqProg = Number(requiredCorrectAnswers || 7);
+      if (!Number.isInteger(reqProg) || reqProg < 1 || reqProg > 100) throw new Error('Số câu đúng cần từ 1 đến 100.');
+      const maxP = maxPlayers === '' || maxPlayers == null ? null : Number(maxPlayers);
+      if (maxP !== null && (!Number.isInteger(maxP) || maxP < 2 || maxP > 500)) throw new Error('Giới hạn thành viên phải từ 2 đến 500.');
+      const qList = Array.isArray(questions) ? questions.map((q) => String(q).trim()).filter(Boolean) : [];
+
+      await roomRepository.updateRoom(Number(roomId), session.account.AccountId, {
+        roomName: name,
+        durationSeconds: dur * 60,
+        maxPlayers: maxP,
+        requiredCorrectAnswers: reqProg,
+        questions: qList
+      });
+      return { success: true, roomId };
     }));
 
     socket.on('game:start', (...args) => reply(getAck(args), async () => {

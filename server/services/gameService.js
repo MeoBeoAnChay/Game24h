@@ -107,6 +107,7 @@ async function getGameState(roomCode) {
     roomId: room.RoomId,
     roomCode: room.RoomCode,
     status: room.Status,
+    hostAccountId: room.HostAccountId,
     remainingTime: getRemainingTime(room),
     teams,
     players: playersWithStatus,
@@ -146,9 +147,17 @@ async function selectTerritory(roomCode, playerId, territoryId) {
   const adjacent = await isAdjacent(context.team.TeamId, territoryId);
   const owner = context.target.OwnerTeamId ? await teamRepository.findById(context.target.OwnerTeamId) : null;
   let message = '⚔️ Tấn công lãnh thổ';
-  if (context.target.OwnerTeamId === context.team.TeamId) message = 'Đây là lãnh thổ của đội bạn.';
-  if (!adjacent && context.target.OwnerTeamId !== context.team.TeamId) message = 'Bạn chỉ có thể tấn công lãnh thổ liền kề.';
-  if (context.target.IsCastle) message = context.target.IsDestroyed ? 'Lâu đài đã bị phá hủy.' : `🏰 ${owner?.TeamName || 'Lâu đài'}`;
+  if (context.target.OwnerTeamId === context.team.TeamId) {
+    message = context.target.IsCastle ? '🏰 Đây là thành trì của đội bạn. Hãy bảo vệ thành!' : 'Đây là lãnh thổ của đội bạn.';
+  } else if (!adjacent) {
+    message = context.target.IsCastle
+      ? '⚠️ Cần chiếm các ô đất liền kề để mở đường tiến đánh thành đối phương!'
+      : 'Bạn chỉ có thể tấn công lãnh thổ liền kề.';
+  } else {
+    message = context.target.IsCastle
+      ? `⚔️ Đã tiếp cận thành ${owner?.TeamName || 'đối phương'}! Sẵn sàng công thành (-1 HP/câu đúng).`
+      : '⚔️ Sẵn sàng tấn công chiếm lãnh thổ.';
+  }
   
   return {
     territory: context.target,
@@ -179,8 +188,8 @@ async function getQuestionForTerritory(roomCode, playerId, territoryId) {
     territoryName: context.target.TerritoryName,
     currentProgress: context.target.CaptureProgress,
     requiredProgress: context.target.RequiredProgress,
-    isCastle: context.target.IsCastle,
-    castleHp: context.target.CastleHp,
+    isCastle: Boolean(context.target.IsCastle),
+    castleHp: context.target.CastleHp ?? 10,
     timeLimitSeconds: 15
   };
 }
@@ -209,6 +218,8 @@ async function submitCaptureAnswer(roomCode, playerId, territoryId, questionId, 
       isOut: true,
       cooldownSeconds: 15,
       territoryId,
+      isCastle: Boolean(context.target.IsCastle),
+      castleHp: context.target.CastleHp,
       state: await getGameState(roomCode)
     };
   }
@@ -221,18 +232,28 @@ async function submitCaptureAnswer(roomCode, playerId, territoryId, questionId, 
   let isCaptured = false;
   let castleDestroyed = false;
   let nextProgress = 0;
+  let currentCastleHp = 10;
 
   try {
     const target = await territoryRepository.findById(territoryId, transaction);
 
     if (target.IsCastle) {
       const nextHp = Math.max(0, target.CastleHp - 1);
+      currentCastleHp = nextHp;
       castleDestroyed = nextHp === 0;
-      await territoryRepository.damageCastle(target.TerritoryId, nextHp, castleDestroyed, transaction);
       if (castleDestroyed) {
-        await teamRepository.eliminate(target.InitialOwnerTeamId, transaction);
-        await territoryRepository.neutralizeTeamTerritories(target.InitialOwnerTeamId, transaction);
+        const formerOwner = target.OwnerTeamId || target.InitialOwnerTeamId;
+        await territoryRepository.conquerCastle(target.TerritoryId, context.team.TeamId, transaction);
+        if (formerOwner) {
+          await teamRepository.eliminate(formerOwner, transaction);
+          await territoryRepository.neutralizeTeamTerritories(formerOwner, transaction);
+        }
+        await teamRepository.incrementScore(context.team.TeamId, transaction);
+        isCaptured = true;
+      } else {
+        await territoryRepository.damageCastle(target.TerritoryId, nextHp, false, transaction);
       }
+      nextProgress = nextHp;
     } else {
       nextProgress = target.CapturingTeamId === context.team.TeamId ? target.CaptureProgress + 1 : 1;
       if (nextProgress >= target.RequiredProgress) {
@@ -254,8 +275,8 @@ async function submitCaptureAnswer(roomCode, playerId, territoryId, questionId, 
     roomId: context.room.RoomId,
     playerId,
     teamId: context.team.TeamId,
-    eventType: isCaptured ? 'TERRITORY_CAPTURED' : (target => target.IsCastle ? 'CASTLE_DAMAGED' : 'CAPTURE_PROGRESS')(context.target),
-    eventData: JSON.stringify({ territoryId, progress: nextProgress, isCaptured, castleDestroyed })
+    eventType: isCaptured ? 'TERRITORY_CAPTURED' : (context.target.IsCastle ? 'CASTLE_DAMAGED' : 'CAPTURE_PROGRESS'),
+    eventData: JSON.stringify({ territoryId, progress: nextProgress, isCaptured, castleDestroyed, castleHp: currentCastleHp })
   });
 
   return {
@@ -263,6 +284,8 @@ async function submitCaptureAnswer(roomCode, playerId, territoryId, questionId, 
     correctAnswer: question.CorrectAnswer,
     isCaptured,
     castleDestroyed,
+    isCastle: Boolean(context.target.IsCastle),
+    castleHp: currentCastleHp,
     progress: nextProgress,
     requiredProgress: context.target.RequiredProgress,
     territoryId,
@@ -417,10 +440,16 @@ async function resolve1v1Contest(battleId) {
       if (target.IsCastle) {
         const nextHp = Math.max(0, target.CastleHp - 1);
         const destroyed = nextHp === 0;
-        await territoryRepository.damageCastle(target.TerritoryId, nextHp, destroyed, transaction);
         if (destroyed) {
-          await teamRepository.eliminate(target.InitialOwnerTeamId, transaction);
-          await territoryRepository.neutralizeTeamTerritories(target.InitialOwnerTeamId, transaction);
+          const formerOwner = target.OwnerTeamId || target.InitialOwnerTeamId;
+          await territoryRepository.conquerCastle(target.TerritoryId, winner.teamId, transaction);
+          if (formerOwner) {
+            await teamRepository.eliminate(formerOwner, transaction);
+            await territoryRepository.neutralizeTeamTerritories(formerOwner, transaction);
+          }
+          await teamRepository.incrementScore(winner.teamId, transaction);
+        } else {
+          await territoryRepository.damageCastle(target.TerritoryId, nextHp, false, transaction);
         }
       } else {
         const nextProgress = target.CapturingTeamId === winner.teamId ? target.CaptureProgress + 1 : 1;
@@ -524,7 +553,7 @@ async function incrementCapture(roomCode, playerId, territoryId) {
   return getGameState(roomCode);
 }
 
-async function damageCastle(roomCode, territoryId, amount) {
+async function damageCastle(roomCode, territoryId, amount, conquerTeamId = null) {
   const room = await roomService.findRoomOrFail(roomCode);
   if (room.Status !== 'RUNNING' || getRemainingTime(room) === 0) throw new AppError('Trận đấu chưa nhận thao tác.');
   const pool = await getPool();
@@ -539,10 +568,14 @@ async function damageCastle(roomCode, territoryId, amount) {
     teamId = castle.InitialOwnerTeamId;
     const nextHp = Math.max(0, castle.CastleHp - amount);
     destroyed = nextHp === 0;
-    await territoryRepository.damageCastle(castle.TerritoryId, nextHp, destroyed, transaction);
     if (destroyed) {
+      const conquerId = conquerTeamId || 1;
+      await territoryRepository.conquerCastle(castle.TerritoryId, conquerId, transaction);
+      await teamRepository.incrementScore(conquerId, transaction);
       await teamRepository.eliminate(teamId, transaction);
       await territoryRepository.neutralizeTeamTerritories(teamId, transaction);
+    } else {
+      await territoryRepository.damageCastle(castle.TerritoryId, nextHp, false, transaction);
     }
     await transaction.commit();
   } catch (error) {

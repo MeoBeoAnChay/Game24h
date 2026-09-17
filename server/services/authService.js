@@ -24,4 +24,16 @@ async function login(username, password) {
   }
   return { AccountId: account.AccountId, Username: account.Username };
 }
-module.exports = { register, login };
+
+async function resetPassword(username, newPassword) {
+  const safeUsername = normalizeUsername(username);
+  validatePassword(newPassword);
+  const account = await accountRepository.findByUsername(safeUsername);
+  if (!account) throw new AppError('Không tìm thấy tài khoản với tên người dùng này.', 404);
+  const salt = crypto.randomBytes(16).toString('hex');
+  const hash = hashPassword(newPassword, salt);
+  const updated = await accountRepository.updatePasswordByUsername(safeUsername, hash, salt);
+  return { AccountId: updated.AccountId, Username: updated.Username };
+}
+
+module.exports = { register, login, resetPassword };

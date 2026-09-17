@@ -22,12 +22,29 @@ async function eliminate(teamId, transaction) {
 }
 
 async function incrementScore(teamId, transaction) {
-  await transaction.request().input('teamId', teamId)
+  const request = transaction ? transaction.request() : (await getPool()).request();
+  await request.input('teamId', teamId)
     .query('UPDATE Teams SET Score = Score + 1 WHERE TeamId = @teamId');
 }
 
 async function resetAll(transaction) {
-  await transaction.request().query('UPDATE Teams SET Score = 0, IsEliminated = 0');
+  const request = transaction ? transaction.request() : (await getPool()).request();
+  await request.query(`
+    UPDATE Teams SET Score = 0, IsEliminated = 0;
+    UPDATE Teams SET TeamName = N'Đội Đỏ' WHERE TeamId = 1;
+    UPDATE Teams SET TeamName = N'Đội Xanh' WHERE TeamId = 2;
+    UPDATE Teams SET TeamName = N'Đội Xanh Lá' WHERE TeamId = 3;
+    UPDATE Teams SET TeamName = N'Đội Vàng' WHERE TeamId = 4;
+    UPDATE Teams SET TeamName = N'Đội Tím' WHERE TeamId = 5;
+  `);
 }
 
-module.exports = { findAll, findById, eliminate, incrementScore, resetAll };
+async function updateName(teamId, teamName) {
+  const pool = await getPool();
+  await pool.request()
+    .input('teamId', teamId)
+    .input('teamName', teamName)
+    .query('UPDATE Teams SET TeamName = @teamName WHERE TeamId = @teamId');
+}
+
+module.exports = { findAll, findById, eliminate, incrementScore, resetAll, updateName };

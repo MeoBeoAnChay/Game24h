@@ -23,40 +23,63 @@ async function findById(territoryId, transaction) {
 }
 
 async function updateCapture(territoryId, capturingTeamId, progress, transaction) {
-  await transaction.request().input('territoryId', territoryId).input('capturingTeamId', capturingTeamId).input('progress', progress)
+  const request = transaction ? transaction.request() : (await getPool()).request();
+  await request.input('territoryId', territoryId).input('capturingTeamId', capturingTeamId).input('progress', progress)
     .query(`UPDATE Territories SET CapturingTeamId = @capturingTeamId, CaptureProgress = @progress WHERE TerritoryId = @territoryId`);
 }
 
 async function beginCapture(territoryId, capturingTeamId, transaction) {
-  await transaction.request().input('territoryId', territoryId).input('capturingTeamId', capturingTeamId)
+  const request = transaction ? transaction.request() : (await getPool()).request();
+  await request.input('territoryId', territoryId).input('capturingTeamId', capturingTeamId)
     .query(`UPDATE Territories SET CapturingTeamId = @capturingTeamId, CaptureProgress = 0 WHERE TerritoryId = @territoryId`);
 }
 
 async function capture(territoryId, teamId, transaction) {
-  await transaction.request().input('territoryId', territoryId).input('teamId', teamId)
+  const request = transaction ? transaction.request() : (await getPool()).request();
+  await request.input('territoryId', territoryId).input('teamId', teamId)
     .query(`UPDATE Territories SET OwnerTeamId = @teamId, CapturingTeamId = NULL, CaptureProgress = 0 WHERE TerritoryId = @territoryId`);
 }
 
 async function damageCastle(territoryId, castleHp, isDestroyed, transaction) {
-  await transaction.request().input('territoryId', territoryId).input('castleHp', castleHp).input('isDestroyed', isDestroyed)
+  const request = transaction ? transaction.request() : (await getPool()).request();
+  await request.input('territoryId', territoryId).input('castleHp', castleHp).input('isDestroyed', isDestroyed)
     .query('UPDATE Territories SET CastleHp = @castleHp, IsDestroyed = @isDestroyed WHERE TerritoryId = @territoryId');
 }
 
+async function conquerCastle(territoryId, conqueringTeamId, transaction) {
+  const request = transaction ? transaction.request() : (await getPool()).request();
+  await request.input('territoryId', territoryId).input('conqueringTeamId', conqueringTeamId)
+    .query(`UPDATE Territories SET
+      IsCastle = 0,
+      OwnerTeamId = @conqueringTeamId,
+      CapturingTeamId = NULL,
+      CaptureProgress = 0,
+      CastleHp = 10,
+      IsDestroyed = 0
+    WHERE TerritoryId = @territoryId`);
+}
+
 async function neutralizeTeamTerritories(teamId, transaction) {
-  await transaction.request().input('teamId', teamId).query(`
+  const request = transaction ? transaction.request() : (await getPool()).request();
+  await request.input('teamId', teamId).query(`
     UPDATE Territories SET OwnerTeamId = NULL, CapturingTeamId = NULL, CaptureProgress = 0 WHERE OwnerTeamId = @teamId`);
 }
 
 async function resetTerritory(territoryId, transaction) {
-  await transaction.request().input('territoryId', territoryId).query(`
+  const request = transaction ? transaction.request() : (await getPool()).request();
+  await request.input('territoryId', territoryId).query(`
     UPDATE Territories SET OwnerTeamId = InitialOwnerTeamId, CapturingTeamId = NULL,
-      CaptureProgress = 0, CastleHp = 10, IsDestroyed = 0 WHERE TerritoryId = @territoryId`);
+      CaptureProgress = 0, CastleHp = 10, IsDestroyed = 0,
+      IsCastle = CASE WHEN InitialOwnerTeamId IS NOT NULL THEN 1 ELSE 0 END
+    WHERE TerritoryId = @territoryId`);
 }
 
 async function resetAll(transaction) {
-  await transaction.request().query(`
+  const request = transaction ? transaction.request() : (await getPool()).request();
+  await request.query(`
     UPDATE Territories SET OwnerTeamId = InitialOwnerTeamId, CapturingTeamId = NULL,
-      CaptureProgress = 0, CastleHp = 10, IsDestroyed = 0`);
+      CaptureProgress = 0, CastleHp = 10, IsDestroyed = 0,
+      IsCastle = CASE WHEN InitialOwnerTeamId IS NOT NULL THEN 1 ELSE 0 END`);
 }
 
 async function setRequiredProgress(requiredProgress) {
@@ -65,4 +88,4 @@ async function setRequiredProgress(requiredProgress) {
     .query('UPDATE Territories SET RequiredProgress = @requiredProgress WHERE IsCastle = 0');
 }
 
-module.exports = { findAll, findById, beginCapture, updateCapture, capture, damageCastle, neutralizeTeamTerritories, resetTerritory, resetAll, setRequiredProgress };
+module.exports = { findAll, findById, beginCapture, updateCapture, capture, damageCastle, conquerCastle, neutralizeTeamTerritories, resetTerritory, resetAll, setRequiredProgress };
