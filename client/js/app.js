@@ -202,23 +202,57 @@ function renderLobby() {
 // MAP & GAMEPLAY RENDERING
 // -------------------------------------------------------------
 // -------------------------------------------------------------
-// CONTIGUOUS PENTAGONAL MAP RENDERING
+// -------------------------------------------------------------
+// CONTIGUOUS HEXAGONAL MAP RENDERING (ZERO-GAP TILING)
 // -------------------------------------------------------------
 function getHexTile(territory) {
   const row = Number(territory.RowIndex);
   const column = Number(territory.ColumnIndex);
-  const radius = 66;
-  const x = 100 + (column * 150) + ((row % 2) * 75);
-  const y = 95 + (row * 125);
+  const R = 62;
+  const W = Math.sqrt(3) * R; // 107.386
+  const dx = W;
+  const dy = 1.5 * R; // 93
+  const startX = 75;
+  const startY = 65;
+
+  const cx = startX + column * dx + (row % 2) * (dx / 2);
+  const cy = startY + row * dy;
+
   const points = Array.from({ length: 6 }, (_, index) => {
-    const angle = (Math.PI / 180) * (index * 60);
+    const angle = (Math.PI / 180) * (30 + index * 60);
     return {
-      x: +(x + radius * Math.cos(angle)).toFixed(1),
-      y: +(y + radius * Math.sin(angle)).toFixed(1)
+      x: +(cx + R * Math.cos(angle)).toFixed(1),
+      y: +(cy + R * Math.sin(angle)).toFixed(1)
     };
   });
 
-  return { centroid: { x, y }, points };
+  return { centroid: { x: cx, y: cy }, points };
+}
+
+function teamColor(id) {
+  const team = teamById(id);
+  if (!team) return '#475569';
+  const colorMap = {
+    red: '#ef4444',
+    blue: '#3b82f6',
+    green: '#10b981',
+    yellow: '#f59e0b',
+    purple: '#a855f7'
+  };
+  return colorMap[team.Color] || team.Color || '#475569';
+}
+
+function teamFillColor(id) {
+  const team = teamById(id);
+  if (!team) return '#243044';
+  const colorMap = {
+    red: '#dc2626',
+    blue: '#2563eb',
+    green: '#059669',
+    yellow: '#d97706',
+    purple: '#9333ea'
+  };
+  return colorMap[team.Color] || '#243044';
 }
 
 function renderTeamsSidebar(game) {
@@ -232,9 +266,9 @@ function renderTeamsSidebar(game) {
     const isMyTeam = members.some((p) => p.PlayerId === state.playerId);
 
     return `
-      <div class="team-summary-item ${team.IsEliminated ? 'is-eliminated' : ''} ${isMyTeam ? 'is-my-team' : ''}" style="--team-color:${team.Color}">
+      <div class="team-summary-item ${team.IsEliminated ? 'is-eliminated' : ''} ${isMyTeam ? 'is-my-team' : ''}" style="--team-color:${teamColor(team.TeamId)}">
         <div class="team-summary-header">
-          <span class="team-badge" style="background:${team.Color}"></span>
+          <span class="team-badge" style="background:${teamColor(team.TeamId)}"></span>
           <strong>${escapeHtml(team.TeamName)}${isMyTeam ? ' (Đội bạn)' : ''}</strong>
           <span class="team-summary-count">${territoryCount} ô</span>
         </div>
@@ -245,18 +279,6 @@ function renderTeamsSidebar(game) {
       </div>
     `;
   }).join('');
-}
-
-function getTerrainIcon(territory) {
-  if (territory.IsCastle) return '🏰';
-  if (territory.TerritoryId === 1) return '🏛️';
-  const name = territory.TerritoryName || '';
-  if (name.includes('Tiền Đồn')) return '🛡️';
-  if (name.includes('Cổng')) return '⛩️';
-  if (name.includes('Đài') || name.includes('Đồi') || name.includes('Đỉnh')) return '⚡';
-  if (name.includes('Vực') || name.includes('Hồ') || name.includes('Cầu')) return '🔮';
-  if (name.includes('Vườn') || name.includes('Rừng')) return '🌲';
-  return '⚔️';
 }
 
 function renderMap(game) {
@@ -275,82 +297,71 @@ function renderMap(game) {
     }
   }
 
-  // Render Contiguous Polygon Cells
+  // Render Contiguous Zero-Gap Hexagonal Cells (Basic, Clean & Bright)
   const regions = game.territories.map((territory) => {
     const tile = getHexTile(territory);
-
-    const isOwner = territory.OwnerTeamId !== null;
     const isMyTeam = territory.OwnerTeamId === myTeamId;
-    const isNeutral = territory.OwnerTeamId === null;
-    const isCenter = territory.TerritoryId === 1;
-
-    let fillColor = '#1e293b';
-    if (territory.OwnerTeamId) {
-      fillColor = teamColor(territory.OwnerTeamId);
-    } else if (isCenter) {
-      fillColor = '#2d250e';
-    }
-
-    const captureColor = territory.CapturingTeamId ? teamColor(territory.CapturingTeamId) : '#e74c3c';
-    const progressWidth = Math.round((territory.CaptureProgress / territory.RequiredProgress) * 100);
     const isSelected = state.selected?.territory?.TerritoryId === territory.TerritoryId;
     const isContested = territory.CapturingTeamId && territory.CaptureProgress > 0;
-    const icon = getTerrainIcon(territory);
+
+    let fillColor = '#222f44';
+    let fillOpacity = '0.9';
+    let strokeColor = '#475569';
+    let strokeWidth = '1.8';
+
+    if (territory.OwnerTeamId) {
+      fillColor = teamFillColor(territory.OwnerTeamId);
+      fillOpacity = territory.IsCastle ? '0.92' : '0.65';
+      strokeColor = teamColor(territory.OwnerTeamId);
+      strokeWidth = '2.8';
+    }
 
     const polyString = tile.points.map((p) => `${p.x},${p.y}`).join(' ');
     const cx = tile.centroid.x;
     const cy = tile.centroid.y;
 
-    let strokeColor = '#0b0f19';
-    let strokeWidth = '2.5';
-
     if (isSelected) {
-      strokeColor = '#ffd32a';
-      strokeWidth = '5';
+      strokeColor = '#fde047';
+      strokeWidth = '4.5';
     } else if (isMyTeam) {
-      strokeColor = '#2ecc71';
-      strokeWidth = '3.5';
-    } else if (territory.IsCastle) {
-      strokeColor = '#fffa65';
+      strokeColor = '#4ade80';
       strokeWidth = '3';
-    } else if (isCenter) {
-      strokeColor = 'rgba(241, 196, 15, 0.6)';
-      strokeWidth = '2.5';
+    } else if (territory.IsCastle) {
+      strokeColor = '#fde047';
+      strokeWidth = '3.2';
     }
 
-    const label = territory.TerritoryName || '';
+    let insideContent = '';
+    if (territory.IsCastle) {
+      const hpText = territory.IsDestroyed ? '💥 ĐÃ HẠ' : `${territory.CastleHp}/10 HP`;
+      insideContent = `
+        <text class="tile-icon castle" x="${cx}" y="${cy + 2}" text-anchor="middle">🏰</text>
+        <text class="tile-badge ${territory.IsDestroyed ? 'destroyed' : 'castle-hp'}" x="${cx}" y="${cy + 21}" text-anchor="middle">${hpText}</text>
+      `;
+    } else if (territory.CaptureProgress > 0) {
+      insideContent = `
+        <text class="tile-badge progress" x="${cx}" y="${cy + 5}" text-anchor="middle">⚔️ ${territory.CaptureProgress}/${territory.RequiredProgress}</text>
+      `;
+    }
 
     return `
-      <g class="map-territory ${isSelected ? 'is-selected' : ''} ${isContested ? 'is-contested' : ''} ${territory.IsCastle ? 'is-castle' : ''} ${isCenter ? 'is-center' : ''}" data-territory-id="${territory.TerritoryId}">
-        <!-- Main Contiguous Polygon Tile -->
-        <polygon points="${polyString}" fill="${fillColor}" stroke="${strokeColor}" stroke-width="${strokeWidth}" stroke-linejoin="round" />
-
-        <!-- Icon -->
-        <text class="territory-icon" x="${cx}" y="${cy - 12}" text-anchor="middle">${icon}</text>
-
-        <!-- Name Backdrop Pill -->
-        <rect class="label-pill" x="${cx - 52}" y="${cy + 2}" width="104" height="18" rx="9" fill="rgba(8, 12, 20, 0.85)" stroke="rgba(255,255,255,0.18)" stroke-width="0.8" />
-        <text class="territory-label" x="${cx}" y="${cy + 15}" text-anchor="middle">${escapeHtml(label)}</text>
-
-        <!-- Health & Capture Meters -->
-        ${territory.IsCastle ? `
-          <rect class="status-pill" x="${cx - 40}" y="${cy + 23}" width="80" height="15" rx="7.5" fill="rgba(192, 57, 43, 0.92)" />
-          <text class="castle-mark" x="${cx}" y="${cy + 34}" text-anchor="middle">${territory.IsDestroyed ? '💥 ĐÃ HẠ' : `MÁU: ${territory.CastleHp}/10`}</text>
-        ` : ''}
-
-        ${!territory.IsCastle && territory.CaptureProgress ? `
-          <rect class="status-pill" x="${cx - 38}" y="${cy + 23}" width="76" height="15" rx="7.5" fill="rgba(39, 174, 96, 0.92)" />
-          <text class="progress-text" x="${cx}" y="${cy + 34}" text-anchor="middle">⚔️ ${territory.CaptureProgress}/${territory.RequiredProgress}</text>
-          <rect class="capture-meter-bg" x="${cx - 32}" y="${cy + 40}" width="64" height="4.5" rx="2.2" />
-          <rect class="capture-meter" fill="${captureColor}" x="${cx - 32}" y="${cy + 40}" width="${64 * progressWidth / 100}" height="4.5" rx="2.2" />
-        ` : ''}
+      <g class="map-territory ${isSelected ? 'is-selected' : ''} ${isContested ? 'is-contested' : ''} ${territory.IsCastle ? 'is-castle' : ''}" data-territory-id="${territory.TerritoryId}">
+        <polygon points="${polyString}" fill="${fillColor}" fill-opacity="${fillOpacity}" stroke="${strokeColor}" stroke-width="${strokeWidth}" stroke-linejoin="round" />
+        ${insideContent}
       </g>
     `;
   }).join('');
 
   map.innerHTML = `
-    <svg viewBox="0 0 1000 700" role="img" aria-label="Bản đồ chiến trường lục giác">
-      <rect width="1000" height="700" rx="24" fill="#080c14" />
+    <svg viewBox="0 0 750 510" role="img" aria-label="Bản đồ chiến trường lục giác">
+      <defs>
+        <radialGradient id="map-grid-glow" cx="50%" cy="50%" r="70%">
+          <stop offset="0%" stop-color="#1e2d44" />
+          <stop offset="65%" stop-color="#111a28" />
+          <stop offset="100%" stop-color="#0b101a" />
+        </radialGradient>
+      </defs>
+      <rect width="750" height="510" rx="14" fill="url(#map-grid-glow)" stroke="rgba(255, 255, 255, 0.12)" stroke-width="1.5" />
       <g class="contiguous-tiles-group">
         ${regions}
       </g>

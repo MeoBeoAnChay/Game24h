@@ -187,9 +187,9 @@
   display: inline-block;
 }
 
-.legend-my-team { background: #e74c3c; border: 1px solid #fff; }
-.legend-enemy { background: #3498db; }
-.legend-neutral { background: #393341; border: 1px dashed #7f8c8d; }
+.legend-my-team { background: #10b981; border: 1px solid rgba(255, 255, 255, 0.6); }
+.legend-enemy { background: #ef4444; }
+.legend-neutral { background: #222f44; border: 1px solid #475569; }
 
 .territory-map {
   width: 100%;
@@ -197,155 +197,85 @@
   display: flex;
   justify-content: center;
   align-items: center;
-  background: #090d16;
+  background: radial-gradient(circle at 50% 50%, #1e293b 0%, #0f172a 100%);
   border-radius: 16px;
-  border: 1px solid rgba(255, 255, 255, 0.08);
-  padding: 0.5rem;
-  box-shadow: inset 0 0 40px rgba(0, 0, 0, 0.6);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  padding: 0.75rem;
+  box-shadow: 0 12px 36px rgba(0, 0, 0, 0.35);
 }
 
 .territory-map svg {
   width: 100%;
-  max-width: 720px;
+  max-width: 750px;
   height: auto;
-  min-width: 600px;
-  aspect-ratio: 1 / 1;
+  aspect-ratio: 750 / 510;
   display: block;
 }
 
 .map-background {
-  fill: #0c1017;
-  stroke: rgba(255, 255, 255, 0.08);
+  fill: #111a28;
+  stroke: rgba(255, 255, 255, 0.1);
   stroke-width: 1;
-/* Highway Connection Lines */
-.map-link {
-  transition: all 0.3s ease;
-}
-
-.map-link.is-team-link {
-  filter: drop-shadow(0 0 6px currentColor);
-}
-
-.map-link.is-attack-link {
-  animation: attackDash 1.2s linear infinite;
-}
-
-@keyframes attackDash {
-  to {
-    stroke-dashoffset: -20;
-  }
 }
 
 /* Territory Interactive Nodes */
 .map-territory {
   cursor: pointer;
-  transition: transform 0.15s ease-out;
-  transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1);
+  transition: transform 0.15s ease-out, filter 0.15s ease-out;
   transform-origin: center;
 }
 
 .map-territory:hover polygon {
-  filter: brightness(1.25);
-.map-territory:hover {
-  filter: brightness(1.28) drop-shadow(0 0 10px rgba(255, 255, 255, 0.3));
+  filter: brightness(1.28);
+  stroke: #93c5fd !important;
 }
 
 .map-territory.is-selected polygon {
-  filter: brightness(1.35) drop-shadow(0 0 8px rgba(241, 196, 15, 0.8));
-.map-territory.is-selected {
-  filter: drop-shadow(0 0 14px rgba(255, 211, 42, 0.9));
+  filter: drop-shadow(0 0 12px rgba(253, 224, 71, 0.85));
 }
 
 .map-territory.is-contested {
-  animation: contestedPulse 1.5s infinite;
-.map-territory.is-castle polygon:first-of-type {
-  filter: drop-shadow(0 2px 8px rgba(0, 0, 0, 0.5));
+  animation: contestedPulse 1.6s ease-in-out infinite;
 }
 
-.map-territory.is-center polygon:first-of-type {
-  filter: drop-shadow(0 0 12px rgba(241, 196, 15, 0.6));
+@keyframes contestedPulse {
+  0%, 100% { filter: drop-shadow(0 0 4px rgba(239, 68, 68, 0.5)); }
+  50% { filter: drop-shadow(0 0 12px rgba(239, 68, 68, 0.9)); }
 }
 
-.halo-pulse {
-  animation: haloPulseAnim 1.8s ease-in-out infinite;
-}
-
-.halo-contest {
-  animation: haloContestAnim 1s ease-in-out infinite;
-}
-
-@keyframes haloPulseAnim {
-  0%, 100% { opacity: 0.4; transform: scale(1); }
-  50% { opacity: 1; transform: scale(1.05); }
-}
-
-@keyframes haloContestAnim {
-  0%, 100% { opacity: 0.3; stroke: #e74c3c; }
-  50% { opacity: 1; stroke: #ff7675; }
-}
-
-.territory-icon {
-  font-size: 18px;
-  font-size: 20px;
-  pointer-events: none;
-  filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.8));
-  filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.9));
-}
-
-.label-pill {
-  pointer-events: none;
-}
-
-.territory-label {
-  fill: #ffffff;
-  font-size: 13px;
-  font-size: 11px;
-  font-weight: 800;
-  text-shadow: 0 1px 4px rgba(0, 0, 0, 0.9);
-  letter-spacing: 0.02em;
-  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.9);
+.tile-icon {
+  font-size: 24px;
   pointer-events: none;
   user-select: none;
 }
 
-.status-pill {
-  pointer-events: none;
+.tile-icon.castle {
+  font-size: 28px;
+  filter: drop-shadow(0 2px 5px rgba(0, 0, 0, 0.85));
 }
 
-.castle-mark {
-  fill: #fffa65;
+.tile-badge {
   font-size: 11px;
   font-weight: 800;
-  text-shadow: 0 1px 4px rgba(0, 0, 0, 0.9);
-  fill: #fff;
-  font-size: 9.5px;
-  font-weight: 900;
   letter-spacing: 0.04em;
   pointer-events: none;
   user-select: none;
 }
 
-.progress-text {
-  fill: #4cd137;
-  font-size: 11px;
-  font-weight: 800;
-  text-shadow: 0 1px 4px rgba(0, 0, 0, 0.9);
-  fill: #fff;
-  font-size: 9.5px;
-  font-weight: 900;
-  letter-spacing: 0.04em;
-  pointer-events: none;
-  user-select: none;
+.tile-badge.castle-hp {
+  fill: #fde047;
+  text-shadow: 0 1px 4px rgba(0, 0, 0, 0.95);
 }
 
-.capture-meter-bg {
-  fill: rgba(0, 0, 0, 0.6);
-  fill: rgba(0, 0, 0, 0.7);
-  pointer-events: none;
+.tile-badge.destroyed {
+  fill: #f87171;
+  text-shadow: 0 1px 4px rgba(0, 0, 0, 0.95);
 }
 
-.capture-meter {
-  pointer-events: none;
+.tile-badge.progress {
+  fill: #38bdf8;
+  font-size: 12px;
+  text-shadow: 0 1px 4px rgba(0, 0, 0, 0.95);
 }
 
 /* Sidebar Right */

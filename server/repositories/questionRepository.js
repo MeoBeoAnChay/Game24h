@@ -300,6 +300,256 @@ const DEFAULT_PHILOSOPHY_QUESTIONS = [
     OptionD: 'Phát triển chủ nghĩa cá nhân vị kỷ',
     CorrectAnswer: 'A',
     Category: 'Khái luận Triết học'
+  },
+  {
+    QuestionId: 31,
+    QuestionText: 'Triết học ra đời từ những nguồn gốc cơ bản nào?',
+    OptionA: 'Nguồn gốc nhận thức và nguồn gốc xã hội',
+    OptionB: 'Nguồn gốc kinh tế và nguồn gốc quân sự',
+    OptionC: 'Nguồn gốc tâm linh và nguồn gốc thần thoại',
+    OptionD: 'Nguồn gốc sinh học và nguồn gốc tự nhiên',
+    CorrectAnswer: 'A',
+    Category: 'Khái luận Triết học'
+  },
+  {
+    QuestionId: 32,
+    QuestionText: 'Nhà triết học nào được xem là người sáng lập ra phép biện chứng duy tâm cổ điển Đức?',
+    OptionA: 'G.W.F. Hêghen',
+    OptionB: 'I. Cantơ',
+    OptionC: 'L. Phoiơbắc',
+    OptionD: 'J.G. Phíchtơ',
+    CorrectAnswer: 'A',
+    Category: 'Khái luận Triết học'
+  },
+  {
+    QuestionId: 33,
+    QuestionText: 'Tiền đề lý luận trực tiếp cho sự ra đời của triết học Mác là:',
+    OptionA: 'Triết học cổ điển Đức, Kinh tế chính trị cổ điển Anh và Chủ nghĩa xã hội không tưởng Pháp',
+    OptionB: 'Triết học Khai sáng Pháp và triết học Ấn Độ cổ đại',
+    OptionC: 'Thần học Kitô giáo và khoa học tự nhiên thời kỳ Phục hưng',
+    OptionD: 'Chủ nghĩa thực chứng và chủ nghĩa hiện sinh',
+    CorrectAnswer: 'A',
+    Category: 'Khái luận Triết học'
+  },
+  {
+    QuestionId: 34,
+    QuestionText: 'Không gian và thời gian theo quan điểm triết học Mác – Lênin là:',
+    OptionA: 'Hình thức tồn tại của vật chất đang vận động',
+    OptionB: 'Khái niệm thuần túy do trí tưởng tượng của con người tạo ra',
+    OptionC: 'Thực thể độc lập tồn tại bên ngoài thế giới vật chất',
+    OptionD: 'Biểu hiện của cảm giác chủ quan của con người',
+    CorrectAnswer: 'A',
+    Category: 'Vật chất & Ý thức'
+  },
+  {
+    QuestionId: 35,
+    QuestionText: 'Thuộc tính phổ biến nhất của mọi dạng vật chất theo định nghĩa của Lênin là:',
+    OptionA: 'Tồn tại khách quan ở bên ngoài và độc lập với ý thức con người',
+    OptionB: 'Khối lượng và thể tích cụ thể',
+    OptionC: 'Có thể quan sát trực tiếp bằng mắt thường',
+    OptionD: 'Luôn luôn đứng im tuyệt đối',
+    CorrectAnswer: 'A',
+    Category: 'CNDV biện chứng'
+  },
+  {
+    QuestionId: 36,
+    QuestionText: 'Tính chất cơ bản của mối liên hệ phổ biến trong phép biện chứng duy vật gồm:',
+    OptionA: 'Tính khách quan, tính phổ biến và tính đa dạng phong phú',
+    OptionB: 'Tính chủ quan, tính ngẫu nhiên và tính tạm thời',
+    OptionC: 'Tính trừu tượng, tính bất biến và tính cục bộ',
+    OptionD: 'Tính định mệnh và tính thần bí',
+    CorrectAnswer: 'A',
+    Category: 'Phép biện chứng'
+  },
+  {
+    QuestionId: 37,
+    QuestionText: 'Theo phép biện chứng duy vật, phát triển là:',
+    OptionA: 'Quá trình vận động tiến lên từ thấp đến cao, từ đơn giản đến phức tạp, từ kém hoàn thiện đến hoàn thiện hơn',
+    OptionB: 'Sự tăng giảm đơn thuần về lượng của sự vật',
+    OptionC: 'Sự lặp lại nguyên xi chu trình cũ theo vòng tròn khép kín',
+    OptionD: 'Sự di chuyển vị trí đơn thuần trong không gian',
+    CorrectAnswer: 'A',
+    Category: 'Phép biện chứng'
+  },
+  {
+    QuestionId: 38,
+    QuestionText: 'Cặp phạm trù nào phản ánh mối quan hệ giữa cái làm nảy sinh sự vật với cái xuất hiện do cái khác sinh ra?',
+    OptionA: 'Nguyên nhân và Kết quả',
+    OptionB: 'Bản chất và Hiện tượng',
+    OptionC: 'Nội dung và Hình thức',
+    OptionD: 'Khả năng và Hiện thực',
+    CorrectAnswer: 'A',
+    Category: 'Cặp phạm trù'
+  },
+  {
+    QuestionId: 39,
+    QuestionText: 'Phạm trù nào dùng để chỉ tổng thể tất cả các mặt, các yếu tố tạo nên sự vật?',
+    OptionA: 'Nội dung',
+    OptionB: 'Hình thức',
+    OptionC: 'Bản chất',
+    OptionD: 'Hiện tượng',
+    CorrectAnswer: 'A',
+    Category: 'Cặp phạm trù'
+  },
+  {
+    QuestionId: 40,
+    QuestionText: 'Trong mối quan hệ giữa nội dung và hình thức theo phép biện chứng duy vật:',
+    OptionA: 'Nội dung quyết định hình thức; hình thức tác động trở lại nội dung',
+    OptionB: 'Hình thức quyết định hoàn toàn nội dung',
+    OptionC: 'Nội dung và hình thức luôn tách rời nhau',
+    OptionD: 'Hình thức luôn luôn bất biến trước mọi sự biến đổi của nội dung',
+    CorrectAnswer: 'A',
+    Category: 'Cặp phạm trù'
+  },
+  {
+    QuestionId: 41,
+    QuestionText: 'Trong quy luật lượng - chất, "Độ" là phạm trù chỉ:',
+    OptionA: 'Khoảng giới hạn mà trong đó sự thay đổi về lượng chưa làm thay đổi căn bản về chất của sự vật',
+    OptionB: 'Thời điểm chất cũ mất đi và chất mới ra đời',
+    OptionC: 'Điểm tột cùng của sự biến đổi về lượng',
+    OptionD: 'Trạng thái đứng im vĩnh viễn của sự vật',
+    CorrectAnswer: 'A',
+    Category: 'Phép biện chứng'
+  },
+  {
+    QuestionId: 42,
+    QuestionText: '"Bước nhảy" trong quy luật lượng - chất là:',
+    OptionA: 'Giai đoạn chuyển hóa cơ bản về chất của sự vật do những thay đổi về lượng trước đó gây nên',
+    OptionB: 'Sự tăng lên đột ngột về khối lượng vật lý',
+    OptionC: 'Sự thay đổi ngẫu nhiên không có tính quy luật',
+    OptionD: 'Quá trình lùi lại trạng thái ban đầu',
+    CorrectAnswer: 'A',
+    Category: 'Phép biện chứng'
+  },
+  {
+    QuestionId: 43,
+    QuestionText: 'Mặt đối lập trong quy luật mâu thuẫn là những mặt:',
+    OptionA: 'Có những đặc điểm, thuộc tính, khuynh hướng phát triển trái ngược nhau cùng tồn tại trong một chỉnh thể',
+    OptionB: 'Hoàn toàn tách biệt và không có quan hệ với nhau',
+    OptionC: 'Luôn triệt tiêu nhau ngay lập tức khi xuất hiện',
+    OptionD: 'Chỉ xuất hiện trong tư duy con người',
+    CorrectAnswer: 'A',
+    Category: 'Phép biện chứng'
+  },
+  {
+    QuestionId: 44,
+    QuestionText: '"Phủ định biện chứng" có hai đặc trưng cơ bản là:',
+    OptionA: 'Tính khách quan và tính kế thừa',
+    OptionB: 'Tính chủ quan và tính xóa bỏ sạch trơn',
+    OptionC: 'Tính ngẫu nhiên và tính bất định',
+    OptionD: 'Tính cô lập và tính thụ động',
+    CorrectAnswer: 'A',
+    Category: 'Phép biện chứng'
+  },
+  {
+    QuestionId: 45,
+    QuestionText: 'Con đường biện chứng của sự nhận thức chân lý theo V.I. Lênin là:',
+    OptionA: 'Từ trực quan sinh động đến tư duy trừu tượng, và từ tư duy trừu tượng đến thực tiễn',
+    OptionB: 'Từ tư duy trừu tượng đến trực quan sinh động, rồi quay về đức tin',
+    OptionC: 'Từ cảm giác ngẫu nhiên đến giả thuyết khoa học trừu tượng',
+    OptionD: 'Từ quan sát thụ động đến kết luận chân lý tuyệt đối',
+    CorrectAnswer: 'A',
+    Category: 'Nhận thức luận'
+  },
+  {
+    QuestionId: 46,
+    QuestionText: 'Tiêu chuẩn khách quan duy nhất để kiểm nghiệm chân lý của nhận thức là:',
+    OptionA: 'Thực tiễn',
+    OptionB: 'Ý kiến của số đông quần chúng',
+    OptionC: 'Sự đồng thuận của các nhà bác học',
+    OptionD: 'Tính logic nội tại của tư duy',
+    CorrectAnswer: 'A',
+    Category: 'Nhận thức luận'
+  },
+  {
+    QuestionId: 47,
+    QuestionText: 'Quan hệ sản xuất được hình thành do:',
+    OptionA: 'Tính chất khách quan của trình độ phát triển lực lượng sản xuất quy định',
+    OptionB: 'Ý muốn chủ quan của giai cấp thống trị',
+    OptionC: 'Mệnh lệnh hành chính của nhà nước',
+    OptionD: 'Sự thỏa thuận tự do của các cá nhân',
+    CorrectAnswer: 'A',
+    Category: 'CNDV Lịch sử'
+  },
+  {
+    QuestionId: 48,
+    QuestionText: 'Quy luật xã hội nào giữ vai trò là quy luật phổ biến chi phối toàn bộ tiến trình lịch sử loài người?',
+    OptionA: 'Quy luật quan hệ sản xuất phù hợp với trình độ phát triển của lực lượng sản xuất',
+    OptionB: 'Quy luật cung cầu kinh tế thị trường',
+    OptionC: 'Quy luật đào thải tự nhiên trong xã hội',
+    OptionD: 'Quy luật tuần hoàn của các nền văn minh',
+    CorrectAnswer: 'A',
+    Category: 'CNDV Lịch sử'
+  },
+  {
+    QuestionId: 49,
+    QuestionText: 'Trong xã hội có giai cấp, cơ sở kinh tế của sự phân chia giai cấp là:',
+    OptionA: 'Chế độ chiếm hữu tư nhân về tư liệu sản xuất',
+    OptionB: 'Sự khác biệt về mức độ thông minh và thể lực',
+    OptionC: 'Sự khác biệt về tôn giáo và văn hóa',
+    OptionD: 'Sự phân công lao động tự nhiên theo giới tính',
+    CorrectAnswer: 'A',
+    Category: 'CNDV Lịch sử'
+  },
+  {
+    QuestionId: 50,
+    QuestionText: 'Đỉnh cao của cuộc đấu tranh giai cấp trong lịch sử xã hội là:',
+    OptionA: 'Cách mạng xã hội',
+    OptionB: 'Đàm phán hòa giải',
+    OptionC: 'Cải cách từng phần',
+    OptionD: 'Bãi công kinh tế tự phát',
+    CorrectAnswer: 'A',
+    Category: 'CNDV Lịch sử'
+  },
+  {
+    QuestionId: 51,
+    QuestionText: 'Nhà nước đầu tiên trong lịch sử loài người là:',
+    OptionA: 'Nhà nước chiếm hữu nô lệ',
+    OptionB: 'Nhà nước phong kiến',
+    OptionC: 'Nhà nước tư sản',
+    OptionD: 'Nhà nước cộng hòa nguyên thủy',
+    CorrectAnswer: 'A',
+    Category: 'CNDV Lịch sử'
+  },
+  {
+    QuestionId: 52,
+    QuestionText: 'Theo chủ nghĩa duy vật lịch sử, bản chất của Nhà nước là:',
+    OptionA: 'Một tổ chức quyền lực chính trị mang bản chất của giai cấp thống trị xã hội',
+    OptionB: 'Cơ quan đại diện công tâm cho lợi ích của tất cả mọi người',
+    OptionC: 'Công cụ điều hòa lợi ích giai cấp nhằm xóa bỏ xung đột',
+    OptionD: 'Một thực thể siêu nhiên bảo trợ cộng đồng',
+    CorrectAnswer: 'A',
+    Category: 'CNDV Lịch sử'
+  },
+  {
+    QuestionId: 53,
+    QuestionText: 'Ý thức xã hội thông thường khác với ý thức lý luận ở chỗ:',
+    OptionA: 'Phản ánh sinh động, trực tiếp đời sống hàng ngày nhưng chưa được hệ thống hóa, khái quát hóa',
+    OptionB: 'Luôn luôn đạt tới mức độ chân lý khoa học sâu sắc',
+    OptionC: 'Tách rời hoàn toàn khỏi thực tiễn sản xuất',
+    OptionD: 'Chỉ tồn tại ở các nhà khoa học',
+    CorrectAnswer: 'A',
+    Category: 'CNDV Lịch sử'
+  },
+  {
+    QuestionId: 54,
+    QuestionText: 'Hệ tư tưởng là gì?',
+    OptionA: 'Giai đoạn nhận thức lý luận phản ánh lợi ích của một giai cấp nhất định một cách có hệ thống',
+    OptionB: 'Tâm lý xã hội tự phát của quần chúng',
+    OptionC: 'Các phong tục tập quán truyền thống lâu đời',
+    OptionD: 'Những ảo tưởng tôn giáo thuần túy',
+    CorrectAnswer: 'A',
+    Category: 'CNDV Lịch sử'
+  },
+  {
+    QuestionId: 55,
+    QuestionText: 'Vai trò của cá nhân kiệt xuất (lãnh tụ) đối với tiến trình lịch sử là:',
+    OptionA: 'Định hướng, dẫn dắt và tổ chức phong trào của quần chúng nhân dân phù hợp với quy luật khách quan',
+    OptionB: 'Một mình sáng tạo ra lịch sử mà không cần đến quần chúng',
+    OptionC: 'Quyết định hoàn toàn chiều hướng phát triển bất chấp quy luật',
+    OptionD: 'Không có vai trò gì trong sự biến đổi của xã hội',
+    CorrectAnswer: 'A',
+    Category: 'CNDV Lịch sử'
   }
 ];
 

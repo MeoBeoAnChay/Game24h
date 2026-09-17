@@ -25,40 +25,45 @@ async function restoreHexMap() {
       INSERT INTO dbo.Territories
         (TerritoryName, RowIndex, ColumnIndex, OwnerTeamId, InitialOwnerTeamId, IsCastle)
       VALUES
+        -- Row 0
         (N'Thành Trì Đỏ', 0, 0, @red, @red, 1),
-        (N'Đất Đỏ', 0, 1, @red, @red, 0),
-        (N'Đồi Logos', 0, 2, NULL, NULL, 0),
-        (N'Cổng Lý Tính', 0, 3, NULL, NULL, 0),
+        (N'Ô đất (0, 1)', 0, 1, NULL, NULL, 0),
+        (N'Ô đất (0, 2)', 0, 2, NULL, NULL, 0),
+        (N'Ô đất (0, 3)', 0, 3, NULL, NULL, 0),
         (N'Thành Trì Xanh', 0, 4, @blue, @blue, 1),
-        (N'Đất Xanh', 0, 5, @blue, @blue, 0),
+        (N'Ô đất (0, 5)', 0, 5, NULL, NULL, 0),
 
-        (N'Rừng Biện Chứng', 1, 0, NULL, NULL, 0),
-        (N'Đồng Thực Tiễn', 1, 1, NULL, NULL, 0),
-        (N'Vườn Ý Niệm', 1, 2, NULL, NULL, 0),
-        (N'Hồ Hiện Tượng', 1, 3, NULL, NULL, 0),
-        (N'Đèo Tự Do', 1, 4, NULL, NULL, 0),
-        (N'Bến Nhận Thức', 1, 5, NULL, NULL, 0),
+        -- Row 1
+        (N'Ô đất (1, 0)', 1, 0, NULL, NULL, 0),
+        (N'Ô đất (1, 1)', 1, 1, NULL, NULL, 0),
+        (N'Ô đất (1, 2)', 1, 2, NULL, NULL, 0),
+        (N'Ô đất (1, 3)', 1, 3, NULL, NULL, 0),
+        (N'Ô đất (1, 4)', 1, 4, NULL, NULL, 0),
+        (N'Ô đất (1, 5)', 1, 5, NULL, NULL, 0),
 
-        (N'Quảng Trường', 2, 0, NULL, NULL, 0),
-        (N'Vực Mâu Thuẫn', 2, 1, NULL, NULL, 0),
-        (N'Thành Trì Tím', 2, 2, @purple, @purple, 1),
-        (N'Đất Tím', 2, 3, @purple, @purple, 0),
-        (N'Đài Công Lý', 2, 4, NULL, NULL, 0),
-        (N'Bờ Hư Vô', 2, 5, NULL, NULL, 0),
+        -- Row 2
+        (N'Ô đất (2, 0)', 2, 0, NULL, NULL, 0),
+        (N'Ô đất (2, 1)', 2, 1, NULL, NULL, 0),
+        (N'Ô đất (2, 2)', 2, 2, NULL, NULL, 0),
+        (N'Ô đất (2, 3)', 2, 3, NULL, NULL, 0),
+        (N'Ô đất (2, 4)', 2, 4, NULL, NULL, 0),
+        (N'Thành Trì Vàng', 2, 5, @yellow, @yellow, 1),
 
-        (N'Cầu Lịch Sử', 3, 0, NULL, NULL, 0),
-        (N'Pháo Đài Lao Động', 3, 1, NULL, NULL, 0),
-        (N'Tảo Nguyên', 3, 2, NULL, NULL, 0),
-        (N'Hành Lang Lý Tính', 3, 3, NULL, NULL, 0),
-        (N'Mỏ Giá Trị', 3, 4, NULL, NULL, 0),
-        (N'Bến Cảm Tính', 3, 5, NULL, NULL, 0),
+        -- Row 3
+        (N'Thành Trì Tím', 3, 0, @purple, @purple, 1),
+        (N'Ô đất (3, 1)', 3, 1, NULL, NULL, 0),
+        (N'Ô đất (3, 2)', 3, 2, NULL, NULL, 0),
+        (N'Ô đất (3, 3)', 3, 3, NULL, NULL, 0),
+        (N'Ô đất (3, 4)', 3, 4, NULL, NULL, 0),
+        (N'Ô đất (3, 5)', 3, 5, NULL, NULL, 0),
 
-        (N'Thành Trì Xanh Lá', 4, 0, @green, @green, 1),
-        (N'Đất Xanh Lá', 4, 1, @green, @green, 0),
-        (N'Đỉnh Siêu Việt', 4, 2, NULL, NULL, 0),
-        (N'Cánh Đồng Nhân Sinh', 4, 3, NULL, NULL, 0),
-        (N'Thành Trì Vàng', 4, 4, @yellow, @yellow, 1),
-        (N'Đất Vàng', 4, 5, @yellow, @yellow, 0);
+        -- Row 4
+        (N'Ô đất (4, 0)', 4, 0, NULL, NULL, 0),
+        (N'Ô đất (4, 1)', 4, 1, NULL, NULL, 0),
+        (N'Ô đất (4, 2)', 4, 2, NULL, NULL, 0),
+        (N'Thành Trì Xanh Lá', 4, 3, @green, @green, 1),
+        (N'Ô đất (4, 4)', 4, 4, NULL, NULL, 0),
+        (N'Ô đất (4, 5)', 4, 5, NULL, NULL, 0);
 
       UPDATE dbo.Teams SET Score = 0, IsEliminated = 0;
       COMMIT TRANSACTION;
